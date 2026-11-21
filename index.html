@@ -224,7 +224,7 @@ details.all summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--in
     </section>
 
     <section class="sec" aria-label="Jornada">
-      <div class="sec-h"><div><span class="k">Jornada</span><h2>Do primeiro acesso até o contato</h2><p>Quantos visitantes chegam a cada etapa e em qual delas mais gente fica pelo caminho. Muita gente chega direto na página de um imóvel pelos anúncios, sem passar pela busca.</p></div></div>
+      <div class="sec-h"><div><span class="k">Jornada</span><h2>Do primeiro acesso até o contato</h2><p>Quantos visitantes chegam a cada etapa e em qual delas mais gente fica pelo caminho. Muita gente chega direto na página de um imóvel pelos anúncios, sem passar pela busca. Para comparar os percentuais da jornada, prefira “Mesmo nº de dias”: períodos longos acumulam visitantes que voltam várias vezes.</p></div></div>
       <div class="card fun" id="fun"></div>
     </section>
 
@@ -365,6 +365,11 @@ details.all summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--in
   // ---------- derivações ----------
   function porDia(o, campo, dias) { return o && o[campo] != null ? o[campo] / dias : null; }
   function D() { var p = S.data.periodo; return { a: p.antes.dias, d: p.depois.dias }; }
+  // média diária somando os dias do período (não dilui visitantes únicos em janelas longas)
+  function diaria(campo, per) {
+    var p = S.data.periodo[per], L = (S.data.diario || []).filter(function (x) { return x.data >= p.inicio && x.data <= p.fim; });
+    if (!L.length) return null; return L.reduce(function (s, x) { return s + (x[campo] || 0); }, 0) / p.dias;
+  }
   function rolagem(per) { var e = (S.data.eventos || []).filter(function (x) { return x.nome === 'scroll'; })[0], t = S.data.totais[per]; return e && e[per] && t && t.views ? e[per].total / t.views : null; }
   var COMPART = function (l) { return WHATS.test(l.dominio) && !/(phone=|wa\.me\/)\d/.test(l.url); };
   var dominioBase = function (d) { var p = String(d || '').replace(/^www\./, '').split('.'); return p.slice(/\.(com|net|org|gov)\.br$/.test(d) ? -3 : -2).join('.'); };
@@ -404,10 +409,10 @@ details.all summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--in
     if (!S.data) { for (var i = 0; i < 4; i++) { var n = el('div', 'num'); n.append(el('span', 'l', '…'), el('span', 'v', '—')); box.append(n); } return; }
     var t = S.data.totais, a = t.antes || {}, d = t.depois || {}, dd = D(), f = S.data.funil;
     var itens = [
-      ['Visitantes por dia', F.dia(porDia(d, 'usuarios', dd.d)), porDia(a, 'usuarios', dd.a), porDia(d, 'usuarios', dd.d), 'rel', true, F.dia, true],
+      ['Visitantes por dia', F.dia(diaria('usuarios', 'depois')), diaria('usuarios', 'antes'), diaria('usuarios', 'depois'), 'rel', true, F.dia, true],
       ['Tempo médio por visita', F.tempo(d.duracao), a.duracao, d.duracao, 'rel', true, F.tempo],
       ['Páginas por visita', d.sessoes ? nf1.format(d.views / d.sessoes) : '—', a.sessoes ? a.views / a.sessoes : null, d.sessoes ? d.views / d.sessoes : null, 'rel', true, function (v) { return v == null ? '—' : nf1.format(v); }],
-      ['Contatos por dia', F.dia(f.depois.contato / dd.d), f.antes.contato / dd.a, f.depois.contato / dd.d, 'rel', true, F.dia],
+      ['Pessoas em contato por dia', F.dia(diaria('contatos', 'depois')), diaria('contatos', 'antes'), diaria('contatos', 'depois'), 'rel', true, F.dia],
     ];
     itens.forEach(function (it) {
       var n = el('div', 'num' + (it[7] ? ' hl' : '')); n.append(el('span', 'l', it[0]), el('span', 'v', it[1]));
@@ -443,15 +448,15 @@ details.all summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--in
     var novos = (S.data.eventos || []).filter(function (e) { return (!e.antes || e.antes.total === 0) && e.depois && e.depois.total >= dd.d * 2; });
     if (novos.length) add('aviso', 'Eventos novos depois da troca', novos.map(function (e) { return EVENTOS[e.nome] || e.nome; }).join(', ') + ' começaram a aparecer só no novo layout. Os números dessas ações não têm comparação com o período anterior.', 40);
     // grandes números
-    var rv = rel(porDia(a, 'usuarios', dd.a), porDia(d, 'usuarios', dd.d));
+    var rv = rel(diaria('usuarios', 'antes'), diaria('usuarios', 'depois'));
     if (rv != null && Math.abs(rv) >= 0.08) add(rv > 0 ? 'bom' : 'ruim', 'Visitantes por dia ' + (rv > 0 ? 'subiram ' : 'caíram ') + nf0.format(Math.abs(rv * 100)) + '%', 'Esse número depende mais dos anúncios e da época do que do layout. Compare com a origem do tráfego antes de concluir.', 20);
     var rt = rel(a.duracao, d.duracao);
     if (rt != null && Math.abs(rt) >= 0.05) add(rt > 0 ? 'bom' : 'ruim', 'Tempo médio por visita ' + (rt > 0 ? 'aumentou ' : 'diminuiu ') + nf0.format(Math.abs(rt * 100)) + '%', 'De ' + F.tempo(a.duracao) + ' para ' + F.tempo(d.duracao) + '. ' + (rt > 0 ? 'As pessoas estão passando mais tempo no site.' : 'As pessoas estão saindo mais rápido.'), 60 + Math.abs(rt) * 100);
     var ci = f.antes.visitantes ? f.antes.imovel / f.antes.visitantes : null, cd = f.depois.visitantes ? f.depois.imovel / f.depois.visitantes : null;
     if (ci != null && cd != null && Math.abs(cd - ci) >= 0.02) add(cd > ci ? 'bom' : 'ruim', (cd > ci ? 'Mais' : 'Menos') + ' visitantes chegando a um imóvel', F.pct0(cd) + ' dos visitantes abriram a página de algum imóvel (antes: ' + F.pct0(ci) + ').', 70 + Math.abs(cd - ci) * 300);
     var ka = f.antes.imovel ? f.antes.contato / f.antes.imovel : null, kd = f.depois.imovel ? f.depois.contato / f.depois.imovel : null;
-    var ra = f.antes.visitantes ? f.antes.contato / f.antes.visitantes : null, rd = f.depois.visitantes ? f.depois.contato / f.depois.visitantes : null;
-    if (ra != null && rd != null && ra > 0 && Math.abs(rel(ra, rd)) >= 0.08) add(rd > ra ? 'bom' : 'ruim', 'Taxa de contato ' + (rd > ra ? 'subiu' : 'caiu') + ': ' + nf1.format(rd * 100) + '% dos visitantes', 'Antes eram ' + nf1.format(ra * 100) + '%. É o número que mais mostra se o novo layout ajuda a gerar contato.', 85);
+    var ra = diaria('usuarios', 'antes') ? diaria('contatos', 'antes') / diaria('usuarios', 'antes') : null, rd = diaria('usuarios', 'depois') ? diaria('contatos', 'depois') / diaria('usuarios', 'depois') : null;
+    if (ra != null && rd != null && ra > 0 && Math.abs(rel(ra, rd)) >= 0.08) add(rd > ra ? 'bom' : 'ruim', 'Taxa de contato ' + (rd > ra ? 'subiu' : 'caiu') + ': ' + nf1.format(rd * 100) + '% dos visitantes do dia', 'Antes eram ' + nf1.format(ra * 100) + '%. É o número que mais mostra se o novo layout ajuda a gerar contato.', 85);
     // dispositivo
     (S.data.dispositivos || []).filter(function (x) { return x.antes && x.depois && x.nome !== 'tablet'; }).forEach(function (x) {
       var dx = rel(x.antes.duracao, x.depois.duracao);
@@ -540,7 +545,7 @@ details.all summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--in
       var pa = a.visitantes ? a[p[0]] / a.visitantes : null, pd = d.visitantes ? d[p[0]] / d.visitantes : null;
       var big = el('div', 'big', i ? F.pct(pd) : F.int(d[p[0]])); big.append(el('small', '', i ? 'dos visitantes' : 'visitantes')); st.append(big);
       var pb = el('div', 'pb');
-      var va = a[p[0]] / D().a, vd = d[p[0]] / D().d, vm = Math.max(va, vd) || 1;
+      var va = i ? a[p[0]] / D().a : diaria('usuarios', 'antes'), vd = i ? d[p[0]] / D().d : diaria('usuarios', 'depois'), vm = Math.max(va, vd) || 1;
       [['Depois', i ? pd : vd / vm, 'var(--depois)', vd], ['Antes', i ? pa : va / vm, 'var(--antes)', va]].forEach(function (r) {
         var row = el('div'), t = el('span', 't'), ii = el('i'); ii.style.width = Math.max(1.5, (r[1] || 0) * 100) + '%'; ii.style.background = r[2]; t.append(ii);
         row.append(el('span', '', r[0]), t, el('b', '', i ? F.pct(r[1]) : F.int(r[3]) + '/dia')); pb.append(row);
@@ -551,7 +556,7 @@ details.all summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--in
         ls.append(el('strong', '', F.pct0(x.d)), document.createTextNode(' de quem estava na etapa anterior não chegou aqui '));
         ls.append(delta(x.a, x.d, 'pp', false)); st.append(ls);
       } else {
-        var ls0 = el('div', 'loss'); ls0.append(document.createTextNode(F.int(d.visitantes / D().d) + ' por dia · antes ' + F.int(a.visitantes / D().a) + ' '), delta(a.visitantes / D().a, d.visitantes / D().d, 'rel', true)); st.append(ls0);
+        var ls0 = el('div', 'loss'); ls0.append(document.createTextNode(F.int(diaria('usuarios', 'depois')) + ' por dia · antes ' + F.int(diaria('usuarios', 'antes')) + ' '), delta(diaria('usuarios', 'antes'), diaria('usuarios', 'depois'), 'rel', true)); st.append(ls0);
       }
       box.append(st);
     });
