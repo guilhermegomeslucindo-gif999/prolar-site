@@ -1,0 +1,719 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Prolar · Performance do site</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FF6B00'/%3E%3Ctext x='32' y='43' font-family='Helvetica,Arial' font-size='30' font-weight='800' fill='white' text-anchor='middle'%3EP%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html,body{margin:0}[hidden]{display:none!important}
+.app{
+  --f:"Archivo",system-ui,sans-serif;
+  --bg:#F7F5F2; --card:#FFFFFF; --ink:#141210; --ink-2:#4B4640; --muted:#8C847B; --line:#E8E3DC; --soft:#F1EDE8; --hover:#FBF9F6;
+  --brand:#FF6B00; --brand-ink:#FFFFFF; --brand-soft:#FFF0E4; --hero:linear-gradient(120deg,#FF6B00 0%,#FF4A00 60%,#F53200 100%); --hero-ink:#FFFFFF;
+  --antes:#B9B0A6; --depois:#FF6B00;
+  --g:#147A4B; --g-bg:#E2F3E9; --y:#A65F00; --y-bg:#FCEFD9; --r:#BF3329; --r-bg:#FBE5E2; --n:#857D74; --n-bg:#F0EDE9;
+  --shadow:0 1px 1px rgba(20,18,16,.03),0 20px 40px -24px rgba(20,18,16,.18);
+  font-family:var(--f);color:var(--ink);background:var(--bg);min-height:100vh;-webkit-font-smoothing:antialiased;
+}
+.app.m-escuro{--bg:#0F0D0C;--card:#181513;--ink:#F6F1EB;--ink-2:#CEC5BB;--muted:#958B81;--line:#2A2522;--soft:#201C19;--hover:#1D1916;
+  --brand:#FF7A1A;--brand-soft:#2E1C0E;--hero:linear-gradient(120deg,#3D1B07,#1F0D04);--antes:#6B625A;--depois:#FF7A1A;
+  --g:#5FD39A;--g-bg:#10281C;--y:#F2B347;--y-bg:#2D2110;--r:#FF8A7E;--r-bg:#32140F;--n:#A79E94;--n-bg:#23201C;--shadow:none}
+.wrap{max-width:1360px;margin:0 auto;padding:0 clamp(16px,3vw,40px)}
+
+/* ---------- Capa ---------- */
+.hero{background:var(--hero);color:var(--hero-ink);padding:26px 0 120px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;right:-8%;top:-40%;width:620px;height:620px;border-radius:50%;border:80px solid rgba(255,255,255,.06)}
+.hero::after{content:"";position:absolute;left:-120px;bottom:-260px;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.08),transparent 65%)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px;position:relative;z-index:1}
+.logo{height:44px;width:auto;display:block}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:rgba(0,0,0,.16);border:1px solid rgba(255,255,255,.18)}
+.seg button{font:600 12.5px var(--f);color:inherit;background:none;border:0;border-radius:999px;padding:7px 13px;cursor:pointer;opacity:.85;white-space:nowrap}
+.seg button.on{background:#fff;color:#1A1714;opacity:1}
+.ctl .seg{max-width:100%;overflow-x:auto;scrollbar-width:none}
+.lbl{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;opacity:.8;margin-right:2px}
+.dates{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;background:rgba(0,0,0,.16);border:1px solid rgba(255,255,255,.18);font-size:12px}
+.dates input{font:600 12px var(--f);color:inherit;background:transparent;border:0;color-scheme:dark;padding:4px 0}
+.ttl{position:relative;z-index:1;margin-top:46px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end}
+@media(max-width:860px){.ttl{grid-template-columns:1fr}}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;opacity:.82}
+.h1{margin:12px 0 0;font-size:clamp(34px,5.2vw,68px);line-height:.98;font-weight:800;letter-spacing:-.035em;font-variation-settings:"wdth" 112}
+.cmp{margin-top:20px;display:flex;flex-wrap:wrap;gap:10px}
+.cmp span{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:8px 12px}
+.cmp i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.meta{font-size:12.5px;opacity:.88;text-align:right;line-height:1.6}
+.meta a{color:inherit;font-weight:700}
+@media(max-width:860px){.meta{text-align:left}}
+
+/* ---------- Números ---------- */
+.nums{position:relative;z-index:2;margin-top:-84px;background:var(--card);border-radius:22px;box-shadow:var(--shadow);border:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:hidden}
+@media(max-width:900px){.nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.num{padding:24px 26px 22px;border-right:1px solid var(--line);min-width:0}
+.num:last-of-type{border-right:0}
+@media(max-width:900px){.num:nth-of-type(2){border-right:0}.num:nth-of-type(-n+2){border-bottom:1px solid var(--line)}}
+.num .l{font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);display:block}
+.num .v{display:block;font-size:clamp(26px,3vw,42px);font-weight:700;letter-spacing:-.035em;line-height:1;margin-top:14px;white-space:nowrap}
+.num .s{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:12.5px;color:var(--muted);margin-top:12px}
+.num.hl .v{color:var(--brand)}
+.sub{display:flex;flex-wrap:wrap;gap:8px 28px;padding:14px 26px;border-top:1px solid var(--line);grid-column:1/-1;font-size:13px;color:var(--ink-2);background:var(--soft)}
+.sub b{font-weight:700;color:var(--ink)}
+.dl{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.dl.bom{color:var(--g);background:var(--g-bg)}.dl.ruim{color:var(--r);background:var(--r-bg)}.dl.neu{color:var(--n);background:var(--n-bg)}
+.alert{margin-top:16px;padding:12px 16px;border-radius:14px;font-size:13.5px;background:var(--card);border:1px solid var(--line);line-height:1.5}
+.alert.err{background:var(--r-bg);border-color:transparent}.alert.err b{color:var(--r)}
+
+/* ---------- Seções ---------- */
+.sec{margin-top:56px}
+.sec-h{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;margin-bottom:18px}
+.sec-h .k{font-size:11.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--brand)}
+.sec-h h2{margin:6px 0 0;font-size:clamp(22px,2.4vw,30px);font-weight:800;letter-spacing:-.03em;font-variation-settings:"wdth" 108}
+.sec-h p{margin:6px 0 0;font-size:13.5px;color:var(--muted);max-width:70ch;line-height:1.5}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+.chips{display:flex;flex-wrap:wrap;gap:4px;padding:3px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
+.chips button{font:600 12.5px var(--f);color:var(--ink-2);background:none;border:0;border-radius:999px;padding:7px 13px;cursor:pointer;white-space:nowrap}
+.chips button.on{background:var(--ink);color:var(--card)}
+.more{display:block;margin:0 auto;font:700 13px var(--f);color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:10px 20px;cursor:pointer}
+
+/* Leitura rápida */
+.ins{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:14px}
+.in{padding:18px 20px;display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;align-items:start}
+.in .ic{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-weight:800;font-size:14px}
+.in.bom .ic{background:var(--g-bg);color:var(--g)}.in.ruim .ic{background:var(--r-bg);color:var(--r)}.in.aviso .ic{background:var(--y-bg);color:var(--y)}
+.in b{display:block;font-size:14.5px;font-weight:700;letter-spacing:-.01em;line-height:1.35}
+.in span{display:block;font-size:13px;color:var(--ink-2);margin-top:5px;line-height:1.5}
+
+/* Dia a dia */
+.chart{padding:18px 20px 14px;position:relative}
+.chart svg{display:block;width:100%;height:280px;overflow:visible}
+.chart .ax{font-size:11px;fill:var(--muted);font-family:var(--f)}
+.leg{display:flex;flex-wrap:wrap;gap:16px;font-size:12.5px;color:var(--ink-2);margin-top:8px}
+.leg i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--card);font-size:12px;line-height:1.45;border-radius:10px;padding:8px 10px;white-space:nowrap;transform:translate(-50%,-110%);z-index:3}
+.tip b{font-weight:700}
+
+/* Jornada */
+.fun{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;overflow:hidden}
+@media(max-width:900px){.fun{grid-template-columns:1fr}}
+.st{padding:22px 22px 20px;border-right:1px solid var(--line);position:relative;min-width:0}
+.st:last-child{border-right:0}
+@media(max-width:900px){.st{border-right:0;border-bottom:1px solid var(--line)}.st:last-child{border-bottom:0}}
+.st .n{font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.st h3{margin:6px 0 0;font-size:16px;font-weight:700;letter-spacing:-.01em;line-height:1.3;min-height:2.6em}
+.st .big{font-size:36px;font-weight:800;letter-spacing:-.035em;margin-top:10px;line-height:1}
+.st .big small{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:0;margin-left:6px}
+.pb{margin-top:14px;display:grid;gap:6px}
+.pb div{display:grid;grid-template-columns:52px minmax(0,1fr) 64px;gap:8px;align-items:center;font-size:11.5px;color:var(--muted)}
+.pb .t{height:8px;border-radius:99px;background:var(--soft);overflow:hidden}.pb .t i{display:block;height:100%;border-radius:99px}
+.pb div b{color:var(--ink);text-align:right;font-weight:700}
+.loss{margin-top:14px;font-size:12.5px;color:var(--ink-2);line-height:1.45;padding-top:12px;border-top:1px dashed var(--line)}
+.loss strong{font-weight:800}
+.st.pior{background:linear-gradient(180deg,var(--r-bg),transparent 70%)}
+.st.pior .tag{position:absolute;right:16px;top:18px;font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--r);background:var(--card);border-radius:999px;padding:4px 9px}
+
+/* Tipos de página */
+.tipos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:12px;margin-bottom:16px}
+.tp{padding:16px 18px;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.tp.on{outline:2px solid var(--brand);outline-offset:-1px}
+.tp .tn{font-size:13px;font-weight:700}
+.tp .tv{font-size:24px;font-weight:800;letter-spacing:-.03em;margin-top:8px}
+.tp .tv small{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:0;margin-left:4px}
+.tp .tr{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;color:var(--muted);margin-top:8px;align-items:center}
+
+/* Tabelas */
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:720px}
+th{font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-align:right;padding:12px 14px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--soft)}
+th:first-child{text-align:left;border-top-left-radius:20px}th:last-child{border-top-right-radius:20px}
+td{padding:11px 14px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--hover)}
+td:first-child{text-align:left;white-space:normal;min-width:260px;max-width:460px}
+.pg b{display:block;font-weight:700;font-size:13.5px;line-height:1.3}
+.pg a{display:block;font-size:11.5px;color:var(--muted);text-decoration:none;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:440px}
+.pg a:hover{color:var(--brand)}
+.tt{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--soft);border-radius:6px;padding:2px 6px;margin-right:6px;vertical-align:1px}
+td .v{font-weight:700;color:var(--ink)}
+td .d{display:block;margin-top:3px}
+td .old{font-size:11.5px;color:var(--muted)}
+.tfoot{padding:14px}
+
+/* Ações */
+.acts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
+.ac{padding:18px 20px}
+.ac .an{font-size:13px;font-weight:700;color:var(--ink-2)}
+.ac .av{font-size:28px;font-weight:800;letter-spacing:-.03em;margin-top:8px}
+.ac .av small{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:0;margin-left:4px}
+.ac .ar{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:10px;font-size:12px;color:var(--muted)}
+.ac .ad{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.45}
+.ac.off{opacity:.75}
+details.all{margin-top:14px}
+details.all summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--ink-2);padding:8px 0}
+
+/* Dispositivos */
+.devs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}
+.dv{padding:20px 22px}
+.dv h3{margin:0;font-size:18px;font-weight:800;letter-spacing:-.02em;display:flex;justify-content:space-between;align-items:baseline}
+.dv h3 small{font-size:12.5px;font-weight:600;color:var(--muted)}
+.dv .rows{margin-top:14px;display:grid;gap:10px}
+.dv .row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;font-size:13px}
+.dv .row span{color:var(--ink-2)}.dv .row b{font-weight:700}
+
+/* Mapa de calor */
+.heat{padding:26px 28px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:860px){.heat{grid-template-columns:1fr}}
+.heat h3{margin:0;font-size:22px;font-weight:800;letter-spacing:-.02em}
+.heat p{font-size:14px;color:var(--ink-2);line-height:1.6;margin:10px 0 0}
+.heat ol{margin:12px 0 0;padding-left:20px;font-size:13.5px;color:var(--ink-2);line-height:1.7}
+.btn{display:inline-flex;align-items:center;gap:8px;font:700 14px var(--f);text-decoration:none;color:var(--brand-ink);background:var(--brand);border-radius:12px;padding:12px 18px;margin-top:16px}
+.heatart{aspect-ratio:16/10;border-radius:16px;background:var(--soft);position:relative;overflow:hidden;border:1px solid var(--line)}
+.heatart i{position:absolute;border-radius:50%;filter:blur(18px);opacity:.75}
+
+.foot{margin:56px 0 40px;font-size:12px;color:var(--muted);line-height:1.7;border-top:1px solid var(--line);padding-top:18px}
+.foot b{color:var(--ink-2)}
+.skel{background:linear-gradient(90deg,var(--soft),var(--line),var(--soft));background-size:200% 100%;animation:sh 1.2s linear infinite;border-radius:16px}
+@keyframes sh{to{background-position:-200% 0}}
+.empty{padding:28px;text-align:center;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="hero">
+    <div class="wrap">
+      <div class="bar">
+        <img class="logo" src="img/logo-net-branco.png" alt="Prolar Netimóveis">
+        <div class="ctl">
+          <span class="lbl">Comparar com</span>
+          <div class="seg" id="janela" role="group" aria-label="Período de comparação">
+            <button type="button" data-j="igual">Mesmo nº de dias</button><button type="button" data-j="30">30 dias antes</button><button type="button" data-j="60">60 dias antes</button><button type="button" data-j="90">90 dias antes</button>
+          </div>
+          <label class="dates">até <input type="date" id="fim" aria-label="Último dia"></label>
+          <div class="seg" role="group" aria-label="Modo"><button type="button" data-modo="claro">Claro</button><button type="button" data-modo="escuro">Escuro</button></div>
+        </div>
+      </div>
+      <div class="ttl">
+        <div>
+          <div class="eyebrow">Prolar Imóveis · Performance do site</div>
+          <h1 class="h1" id="h1">Novo layout</h1>
+          <div class="cmp" id="cmp"></div>
+        </div>
+        <div class="meta" id="meta"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="nums" id="nums" aria-label="Números principais"></section>
+    <div class="alert err" id="err" hidden></div>
+    <div class="alert" id="aviso" hidden></div>
+
+    <section class="sec" aria-label="Leitura rápida">
+      <div class="sec-h"><div><span class="k">Resumo</span><h2>O que mudou com o novo layout</h2><p>Leitura automática das maiores diferenças entre os dois períodos, incluindo possíveis falhas de medição.</p></div></div>
+      <div class="ins" id="ins"></div>
+    </section>
+
+    <section class="sec" aria-label="Dia a dia">
+      <div class="sec-h"><div><span class="k">Dia a dia</span><h2 id="dh">Visitantes por dia</h2><p>A linha tracejada marca a troca de layout.</p></div>
+        <div class="chips" id="dmet"></div></div>
+      <div class="card chart" id="chart"></div>
+    </section>
+
+    <section class="sec" aria-label="Jornada">
+      <div class="sec-h"><div><span class="k">Jornada</span><h2>Do primeiro acesso até o contato</h2><p>Quantos visitantes chegam a cada etapa e em qual delas mais gente fica pelo caminho.</p></div></div>
+      <div class="card fun" id="fun"></div>
+    </section>
+
+    <section class="sec" aria-label="Páginas">
+      <div class="sec-h"><div><span class="k">Páginas</span><h2>Páginas mais vistas e quanto tempo as pessoas ficam</h2><p>Clique num tipo de página para filtrar a lista. “Leram até o fim” = visualizações em que a pessoa rolou até 90% da página.</p></div></div>
+      <div class="tipos" id="tipos"></div>
+      <div class="card"><div class="tw"><table id="tpag"></table></div><div class="tfoot" id="fpag"></div></div>
+    </section>
+
+    <section class="sec" aria-label="Saídas">
+      <div class="sec-h"><div><span class="k">Saídas</span><h2>Por onde as pessoas entram e onde desistem</h2><p>Página pela qual a visita começou. “Saíram sem interagir” = visitas que não clicaram, não rolaram e ficaram menos de 10 segundos.</p></div></div>
+      <div class="card"><div class="tw"><table id="tent"></table></div><div class="tfoot" id="fent"></div></div>
+    </section>
+
+    <section class="sec" aria-label="Ações">
+      <div class="sec-h"><div><span class="k">Ações</span><h2>O que as pessoas fazem dentro do site</h2><p>Valores por dia, para comparar períodos de tamanhos diferentes.</p></div></div>
+      <div class="acts" id="acts"></div>
+      <details class="all"><summary>Ver todos os eventos registrados pelo Analytics</summary><div class="card" style="margin-top:10px"><div class="tw"><table id="tev"></table></div></div></details>
+    </section>
+
+    <section class="sec" aria-label="Dispositivos">
+      <div class="sec-h"><div><span class="k">Dispositivos</span><h2>Celular x computador</h2><p>Um layout novo pode funcionar bem num e mal no outro.</p></div></div>
+      <div class="devs" id="devs"></div>
+    </section>
+
+    <section class="sec" aria-label="Origem">
+      <div class="sec-h"><div><span class="k">Origem</span><h2>De onde vêm os visitantes</h2></div></div>
+      <div class="card"><div class="tw"><table id="tcan"></table></div></div>
+    </section>
+
+    <section class="sec" aria-label="Mapa de calor">
+      <div class="sec-h"><div><span class="k">Mapa de calor</span><h2>Onde clicam e até onde rolam</h2></div></div>
+      <div class="card heat" id="heat"></div>
+    </section>
+
+    <p class="foot"><b>Fonte:</b> Google Analytics 4 da Prolar Imóveis. O Analytics leva algumas horas para fechar os números do dia, por isso o padrão é ir até ontem. <b>Visitantes</b> = pessoas diferentes. <b>Visita</b> = sessão. <b>Tempo médio</b> = tempo com a página aberta e em primeiro plano. <b>Engajamento</b> = visitas que duraram mais de 10 s, viram 2+ páginas ou geraram uma conversão. <b>Contato</b> = clique em link de WhatsApp, formulário enviado ou lead. Volumes aparecem por dia para que períodos de tamanhos diferentes possam ser comparados. Painel QH4.</p>
+  </main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (s) { return document.querySelector(s); }, $$ = function (s) { return [].slice.call(document.querySelectorAll(s)); };
+  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  var app = $('#app');
+  var nf0 = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 }), nf1 = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+  function lePref(k, d) { try { return localStorage.getItem('prsite.' + k) || d; } catch (e) { return d; } }
+  function salvaPref(k, v) { try { localStorage.setItem('prsite.' + k, v); } catch (e) { } }
+  var url = new URLSearchParams(location.search);
+  var S = { janela: url.get('janela') || 'igual', fim: url.get('fim') || '', modo: url.get('modo') || lePref('modo', 'claro'), data: null, erro: null, carregando: false, dmet: 'usuarios', tipo: null, limP: 15, limE: 12 };
+
+  // ---------- formatos ----------
+  var F = {
+    int: function (v) { return v == null || !isFinite(v) ? '—' : nf0.format(v); },
+    dia: function (v) { return v == null || !isFinite(v) ? '—' : v >= 100 ? nf0.format(v) : nf1.format(v); },
+    pct: function (v) { return v == null || !isFinite(v) ? '—' : nf1.format(v * 100) + '%'; },
+    pct0: function (v) { return v == null || !isFinite(v) ? '—' : nf0.format(v * 100) + '%'; },
+    tempo: function (s) { if (s == null || !isFinite(s)) return '—'; s = Math.round(s); var m = Math.floor(s / 60), r = s % 60; return m ? m + 'min ' + (r < 10 ? '0' : '') + r + 's' : r + 's'; },
+    data: function (iso) { var p = iso.split('-'); return p[2] + '/' + p[1]; },
+    dataL: function (iso) { var p = iso.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; },
+  };
+  // delta: tipo 'rel' (variação %) ou 'pp' (pontos percentuais); melhorAlto define a cor
+  function delta(a, d, tipo, melhorAlto) {
+    var s = el('span', 'dl neu');
+    if (a == null || d == null || !isFinite(a) || !isFinite(d)) { s.textContent = 'sem base'; return s; }
+    var v, txt;
+    if (tipo === 'pp') { v = (d - a) * 100; txt = (v > 0 ? '+' : v < 0 ? '−' : '') + nf1.format(Math.abs(v)) + ' p.p.'; if (Math.abs(v) < 0.5) v = 0; }
+    else { if (!a) { s.textContent = d ? 'novo' : '='; return s; } v = (d - a) / a * 100; txt = (v > 0 ? '▲ ' : v < 0 ? '▼ ' : '') + nf0.format(Math.abs(v)) + '%'; if (Math.abs(v) < 3) v = 0; }
+    s.textContent = v === 0 ? '≈ ' + txt.replace(/[▲▼] /, '') : txt;
+    s.className = 'dl ' + (v === 0 ? 'neu' : (v > 0) === (melhorAlto !== false) ? 'bom' : 'ruim');
+    s.title = 'Comparado com o período anterior';
+    return s;
+  }
+  var rel = function (a, d) { return a ? (d - a) / a : null; };
+
+  // ---------- páginas ----------
+  var TIPOS = [
+    ['home', 'Página inicial', function (p) { return p === '/' || p === ''; }],
+    ['busca', 'Busca de imóveis', function (p) { return /^\/(venda|aluguel|empreendimentos|busca|lancamentos|imoveis)(\/|$)/.test(p); }],
+    ['imovel', 'Página do imóvel', function (p) { return /^\/(imovel|empreendimento)\//.test(p); }],
+    ['servicos', 'Contato e serviços', function (p) { return /^\/(contato|anunciar-imovel|simulador|avaliacao|financiamento|trabalhe-conosco)/.test(p); }],
+    ['blog', 'Blog', function (p) { return /^\/blog/.test(p); }],
+    ['cliente', 'Área do cliente', function (p) { return /^\/area-do-cliente/.test(p); }],
+    ['outras', 'Institucional e outras', function () { return true; }],
+  ];
+  function tipoDe(p) { for (var i = 0; i < TIPOS.length; i++) if (TIPOS[i][2](p)) return TIPOS[i]; return TIPOS[TIPOS.length - 1]; }
+  var cap = function (s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; };
+  var deslug = function (s) { try { s = decodeURIComponent(s); } catch (e) { } return s.replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim(); };
+  function nomePagina(p) {
+    var t = tipoDe(p)[0], partes = p.split('/').filter(Boolean);
+    if (t === 'home') return 'Página inicial';
+    if (t === 'imovel' && partes.length >= 2) {
+      var slug = deslug(partes[2] || ''), m = slug.match(/^(.*?)\s(\d+)\squartos?\s(.*)$/);
+      var nome = m ? cap(m[1]) + ' ' + m[2] + ' quartos · ' + cap(m[3].replace(/\sbelo horizonte$/i, '').replace(/\snova lima$/i, ' (Nova Lima)')) : cap(slug) || 'Imóvel';
+      return nome + ' · cód. ' + partes[1];
+    }
+    if (t === 'busca') return partes.map(function (x, i) { return i === 0 ? cap(x) : cap(deslug(x).replace('residencial comercial', 'residencial e comercial')); }).join(' › ');
+    if (t === 'blog') return partes.length > 2 ? cap(deslug(partes[partes.length - 1])) : 'Blog' + (partes[1] ? ' › ' + cap(deslug(partes[1])) : '');
+    return cap(deslug(partes[partes.length - 1] || p));
+  }
+
+  // ---------- eventos conhecidos ----------
+  var EVENTOS = {
+    page_view: 'Páginas vistas', session_start: 'Visitas iniciadas', user_engagement: 'Interações com a página', scroll: 'Leram a página até o fim',
+    first_visit: 'Primeira visita', click: 'Cliques em links externos', view_search_results: 'Buscas no site', form_start: 'Começaram a preencher formulário',
+    form_submit: 'Formulários enviados', generate_lead: 'Leads gerados', file_download: 'Downloads', video_start: 'Vídeos iniciados', video_progress: 'Vídeos assistidos (parcial)',
+    video_complete: 'Vídeos assistidos até o fim', contact: 'Contato', whatsapp: 'WhatsApp',
+  };
+  var CANAIS = {
+    'Paid Social': 'Anúncios em redes sociais (Meta)', 'Organic Search': 'Google (busca orgânica)', 'Direct': 'Acesso direto', 'Paid Search': 'Google Ads (busca paga)',
+    'Referral': 'Outros sites', 'Organic Social': 'Redes sociais (orgânico)', 'Email': 'E-mail', 'Unassigned': 'Não identificado', 'Cross-network': 'Campanhas Google (Performance Max)',
+    'Paid Other': 'Outros anúncios', 'Organic Video': 'Vídeo (orgânico)', 'Paid Video': 'Vídeo (pago)', 'Display': 'Display', 'Organic Shopping': 'Shopping (orgânico)', 'Paid Shopping': 'Shopping (pago)', 'SMS': 'SMS', 'Mobile Push Notifications': 'Notificações',
+  };
+  var DISP = { mobile: 'Celular', desktop: 'Computador', tablet: 'Tablet', 'smart tv': 'TV' };
+  var WHATS = /(wa\.me|whatsapp\.com)/i;
+  var NUMEROS = { '5531920061812': 'WhatsApp de venda', '5531935000825': 'WhatsApp de locação' };
+
+  // ---------- carga ----------
+  function salvaUrl() {
+    var q = new URLSearchParams(); if (S.janela !== 'igual') q.set('janela', S.janela); if (S.fim) q.set('fim', S.fim);
+    history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : ''));
+  }
+  function carrega() {
+    S.carregando = true; S.erro = null; render();
+    var q = new URLSearchParams({ janela: S.janela }); if (S.fim) q.set('fim', S.fim);
+    fetch('/api/site?' + q).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (x) { if (!x.ok) throw new Error(x.j.erro || 'Erro ao carregar.'); S.data = x.j; if (!S.fim) S.fim = x.j.periodo.depois.fim; })
+      .catch(function (e) { S.erro = e.message || 'Não foi possível carregar os dados.'; })
+      .then(function () { S.carregando = false; render(); });
+  }
+
+  // ---------- derivações ----------
+  function porDia(o, campo, dias) { return o && o[campo] != null ? o[campo] / dias : null; }
+  function D() { var p = S.data.periodo; return { a: p.antes.dias, d: p.depois.dias }; }
+  function contatosWhats(per) {
+    return (S.data.links || []).reduce(function (s, l) { return s + (WHATS.test(l.dominio + ' ' + l.url) && l[per] ? l[per].total : 0); }, 0);
+  }
+
+  // ---------- render ----------
+  function render() {
+    app.className = 'app' + (S.modo === 'escuro' ? ' m-escuro' : '');
+    document.body.style.background = getComputedStyle(app).backgroundColor;
+    $$('[data-j]').forEach(function (b) { b.classList.toggle('on', b.dataset.j === S.janela); });
+    $$('[data-modo]').forEach(function (b) { b.classList.toggle('on', b.dataset.modo === S.modo); });
+    var e = $('#err'); e.hidden = !S.erro; e.replaceChildren(); if (S.erro) e.append(el('b', '', 'Não foi possível carregar. '), document.createTextNode(S.erro));
+    var av = $('#aviso'); av.hidden = !(S.data && S.data.aviso); av.textContent = (S.data && S.data.aviso) || '';
+    if (S.data) $('#fim').value = S.data.periodo.depois.fim;
+    capa(); numeros();
+    if (!S.data) { ['#ins', '#fun', '#tipos', '#acts', '#devs'].forEach(function (s) { var b = $(s); b.replaceChildren(); var k = el('div', 'skel'); k.style.height = '140px'; k.style.gridColumn = '1/-1'; b.append(k); }); return; }
+    leitura(); diario(); jornada(); paginas(); entradas(); acoes(); dispositivos(); canais(); mapaCalor();
+  }
+
+  function capa() {
+    var c = $('#cmp'); c.replaceChildren(); var m = $('#meta'); m.replaceChildren();
+    if (!S.data) { $('#h1').textContent = 'Novo layout'; m.textContent = S.carregando ? 'Carregando dados do Google Analytics…' : ''; return; }
+    var p = S.data.periodo;
+    $('#h1').textContent = 'Novo layout desde ' + F.data(p.corte);
+    var a = el('span'), ia = el('i'); ia.style.background = 'rgba(255,255,255,.45)'; a.append(ia, document.createTextNode('Antes: ' + F.data(p.antes.inicio) + ' a ' + F.data(p.antes.fim) + ' · ' + p.antes.dias + ' dias'));
+    var d = el('span'), id = el('i'); id.style.background = '#fff'; d.append(id, document.createTextNode('Depois: ' + F.data(p.depois.inicio) + ' a ' + F.data(p.depois.fim) + ' · ' + p.depois.dias + (p.depois.dias === 1 ? ' dia' : ' dias')));
+    c.append(d, a);
+    var h = new Date(S.data.gerado_em);
+    m.append(document.createTextNode('Dados do Google Analytics'), el('br'), document.createTextNode('Consultado às ' + String(h.getHours()).padStart(2, '0') + ':' + String(h.getMinutes()).padStart(2, '0')), el('br'));
+    var l = el('a', '', 'Abrir o site ↗'); l.href = S.data.site || 'https://prolarimoveis.com.br'; l.target = '_blank'; l.rel = 'noopener'; m.append(l);
+  }
+
+  function numeros() {
+    var box = $('#nums'); box.replaceChildren();
+    if (!S.data) { for (var i = 0; i < 4; i++) { var n = el('div', 'num'); n.append(el('span', 'l', '…'), el('span', 'v', '—')); box.append(n); } return; }
+    var t = S.data.totais, a = t.antes || {}, d = t.depois || {}, dd = D(), f = S.data.funil;
+    var itens = [
+      ['Visitantes por dia', F.dia(porDia(d, 'usuarios', dd.d)), porDia(a, 'usuarios', dd.a), porDia(d, 'usuarios', dd.d), 'rel', true, F.dia, true],
+      ['Tempo médio por visita', F.tempo(d.duracao), a.duracao, d.duracao, 'rel', true, F.tempo],
+      ['Taxa de engajamento', F.pct(d.engajamento), a.engajamento, d.engajamento, 'pp', true, F.pct],
+      ['Contatos por dia', F.dia(f.depois.contato / dd.d), f.antes.contato / dd.a, f.depois.contato / dd.d, 'rel', true, F.dia],
+    ];
+    itens.forEach(function (it) {
+      var n = el('div', 'num' + (it[7] ? ' hl' : '')); n.append(el('span', 'l', it[0]), el('span', 'v', it[1]));
+      var s = el('span', 's'); s.append(delta(it[2], it[3], it[4], it[5]), document.createTextNode('antes: ' + it[6](it[2]))); n.append(s);
+      box.append(n);
+    });
+    var sub = el('div', 'sub');
+    [['Visitas/dia', F.dia(porDia(d, 'sessoes', dd.d)), delta(porDia(a, 'sessoes', dd.a), porDia(d, 'sessoes', dd.d), 'rel', true)],
+      ['Páginas por visita', d.sessoes ? nf1.format(d.views / d.sessoes) : '—', delta(a.sessoes ? a.views / a.sessoes : null, d.sessoes ? d.views / d.sessoes : null, 'rel', true)],
+      ['Saíram sem interagir', F.pct(d.rejeicao), delta(a.rejeicao, d.rejeicao, 'pp', false)],
+      ['Visitantes novos', d.usuarios ? F.pct0(d.novos / d.usuarios) : '—', null],
+      ['Chegaram a um imóvel', f.depois.visitantes ? F.pct0(f.depois.imovel / f.depois.visitantes) : '—', delta(f.antes.visitantes ? f.antes.imovel / f.antes.visitantes : null, f.depois.visitantes ? f.depois.imovel / f.depois.visitantes : null, 'pp', true)],
+    ].forEach(function (x) { var sp = el('span'); sp.append(document.createTextNode(x[0] + ' '), el('b', '', x[1])); if (x[2]) { sp.append(document.createTextNode(' ')); sp.append(x[2]); } sub.append(sp); });
+    box.append(sub);
+  }
+
+  // ---------- leitura rápida ----------
+  function leitura() {
+    var box = $('#ins'); box.replaceChildren();
+    var t = S.data.totais, a = t.antes || {}, d = t.depois || {}, dd = D(), f = S.data.funil, L = [];
+    function add(nivel, titulo, texto, peso) { L.push({ nivel: nivel, titulo: titulo, texto: texto, peso: peso }); }
+    // medição
+    var faltando = (S.data.eventos || []).filter(function (e) { return e.antes && e.antes.total >= Math.max(5, dd.a) && (!e.depois || e.depois.total === 0) && !/^(first_visit|session_start)$/.test(e.nome); });
+    faltando.forEach(function (e) { add('ruim', '“' + (EVENTOS[e.nome] || e.nome) + '” parou de ser registrado', 'Antes eram ' + F.dia(e.antes.total / dd.a) + ' por dia; depois de ' + F.data(S.data.periodo.corte) + ', zero. Pode ser um botão ou formulário que mudou no novo layout e deixou de ser medido. Vale conferir no Tag Manager (evento: ' + e.nome + ').', 100); });
+    var whA = contatosWhats('antes'), whD = contatosWhats('depois');
+    if (!whA && !whD) add('aviso', 'Os cliques no WhatsApp não aparecem no Analytics', 'Nenhum clique em link de WhatsApp foi registrado nos dois períodos. Sem essa medição não dá para saber quantos contatos o site gera; dá para resolver criando um evento no Tag Manager.', 90);
+    var novos = (S.data.eventos || []).filter(function (e) { return (!e.antes || e.antes.total === 0) && e.depois && e.depois.total >= dd.d * 2; });
+    if (novos.length) add('aviso', 'Eventos novos depois da troca', novos.map(function (e) { return EVENTOS[e.nome] || e.nome; }).join(', ') + ' começaram a aparecer só no novo layout. Os números dessas ações não têm comparação com o período anterior.', 40);
+    // grandes números
+    var rv = rel(porDia(a, 'usuarios', dd.a), porDia(d, 'usuarios', dd.d));
+    if (rv != null && Math.abs(rv) >= 0.08) add(rv > 0 ? 'bom' : 'ruim', 'Visitantes por dia ' + (rv > 0 ? 'subiram ' : 'caíram ') + nf0.format(Math.abs(rv * 100)) + '%', 'Esse número depende mais dos anúncios e da época do que do layout. Compare com a origem do tráfego antes de concluir.', 20);
+    var rt = rel(a.duracao, d.duracao);
+    if (rt != null && Math.abs(rt) >= 0.05) add(rt > 0 ? 'bom' : 'ruim', 'Tempo médio por visita ' + (rt > 0 ? 'aumentou ' : 'diminuiu ') + nf0.format(Math.abs(rt * 100)) + '%', 'De ' + F.tempo(a.duracao) + ' para ' + F.tempo(d.duracao) + '. ' + (rt > 0 ? 'As pessoas estão passando mais tempo no site.' : 'As pessoas estão saindo mais rápido.'), 60 + Math.abs(rt) * 100);
+    var re = d.rejeicao != null && a.rejeicao != null ? d.rejeicao - a.rejeicao : null;
+    if (re != null && Math.abs(re) >= 0.02) add(re < 0 ? 'bom' : 'ruim', (re < 0 ? 'Menos' : 'Mais') + ' gente saindo sem interagir', 'Passou de ' + F.pct(a.rejeicao) + ' para ' + F.pct(d.rejeicao) + ' das visitas.', 60 + Math.abs(re) * 300);
+    var ci = f.antes.visitantes ? f.antes.imovel / f.antes.visitantes : null, cd = f.depois.visitantes ? f.depois.imovel / f.depois.visitantes : null;
+    if (ci != null && cd != null && Math.abs(cd - ci) >= 0.02) add(cd > ci ? 'bom' : 'ruim', (cd > ci ? 'Mais' : 'Menos') + ' visitantes chegando a um imóvel', F.pct0(cd) + ' dos visitantes abriram a página de algum imóvel (antes: ' + F.pct0(ci) + ').', 70 + Math.abs(cd - ci) * 300);
+    var ka = f.antes.imovel ? f.antes.contato / f.antes.imovel : null, kd = f.depois.imovel ? f.depois.contato / f.depois.imovel : null;
+    var ra = f.antes.visitantes ? f.antes.contato / f.antes.visitantes : null, rd = f.depois.visitantes ? f.depois.contato / f.depois.visitantes : null;
+    if (ra != null && rd != null && ra > 0 && Math.abs(rel(ra, rd)) >= 0.08) add(rd > ra ? 'bom' : 'ruim', 'Taxa de contato ' + (rd > ra ? 'subiu' : 'caiu') + ': ' + nf1.format(rd * 100) + '% dos visitantes', 'Antes eram ' + nf1.format(ra * 100) + '%. É o número que mais mostra se o novo layout ajuda a gerar contato.', 85);
+    // dispositivo
+    (S.data.dispositivos || []).filter(function (x) { return x.antes && x.depois && x.nome !== 'tablet'; }).forEach(function (x) {
+      var dx = x.depois.engajamento - x.antes.engajamento;
+      if (Math.abs(dx) >= 0.04) add(dx > 0 ? 'bom' : 'ruim', 'No ' + (DISP[x.nome] || x.nome).toLowerCase() + ', engajamento ' + (dx > 0 ? 'melhorou' : 'piorou') + ' ' + nf1.format(Math.abs(dx * 100)) + ' p.p.', 'Foi de ' + F.pct(x.antes.engajamento) + ' para ' + F.pct(x.depois.engajamento) + '.' + (x.nome === 'mobile' ? ' A maior parte do público entra pelo celular.' : ''), 50 + Math.abs(dx) * 300);
+    });
+    // página com pior saída
+    var piores = (S.data.entradas || []).filter(function (x) { return x.antes && x.depois && x.depois.sessoes >= dd.d * 5 && x.antes.sessoes >= dd.a * 5; })
+      .map(function (x) { return { x: x, d: x.depois.rejeicao - x.antes.rejeicao }; }).sort(function (p, q) { return q.d - p.d; });
+    if (piores[0] && piores[0].d >= 0.05) add('ruim', 'Mais gente desistindo logo em “' + nomePagina(piores[0].x.caminho) + '”', 'Quem entra por essa página e sai sem interagir passou de ' + F.pct0(piores[0].x.antes.rejeicao) + ' para ' + F.pct0(piores[0].x.depois.rejeicao) + '.', 65);
+    var melhores = piores.slice().reverse();
+    if (melhores[0] && melhores[0].d <= -0.05) add('bom', '“' + nomePagina(melhores[0].x.caminho) + '” está segurando melhor quem chega', 'Saídas sem interação foram de ' + F.pct0(melhores[0].x.antes.rejeicao) + ' para ' + F.pct0(melhores[0].x.depois.rejeicao) + '.', 55);
+    if (dd.d < 7) add('aviso', 'Ainda são só ' + dd.d + (dd.d === 1 ? ' dia' : ' dias') + ' de layout novo', 'Com poucos dias os números oscilam bastante (fim de semana, campanha nova…). As conclusões ficam mais firmes a partir de 2 semanas.', 30);
+    L.sort(function (p, q) { return q.peso - p.peso; });
+    if (!L.length) { box.append(el('div', 'card empty', 'Nenhuma diferença grande entre os dois períodos.')); return; }
+    L.slice(0, 8).forEach(function (x) {
+      var c = el('div', 'card in ' + x.nivel), ic = el('span', 'ic', x.nivel === 'bom' ? '↑' : x.nivel === 'ruim' ? '!' : 'i'), t = el('div');
+      t.append(el('b', '', x.titulo), el('span', '', x.texto)); c.append(ic, t); box.append(c);
+    });
+  }
+
+  // ---------- gráfico diário ----------
+  var DMET = [['usuarios', 'Visitantes', F.int], ['sessoes', 'Visitas', F.int], ['engajamento', 'Engajamento', F.pct], ['duracao', 'Tempo médio', F.tempo]];
+  function diario() {
+    var mc = $('#dmet'); mc.replaceChildren();
+    DMET.forEach(function (m) { var b = el('button', S.dmet === m[0] ? 'on' : '', m[1]); b.type = 'button'; b.onclick = function () { S.dmet = m[0]; diario(); }; mc.append(b); });
+    var met = DMET.filter(function (m) { return m[0] === S.dmet; })[0];
+    $('#dh').textContent = met[1] + (met[0] === 'usuarios' || met[0] === 'sessoes' ? ' por dia' : ' por dia');
+    var box = $('#chart'); box.replaceChildren();
+    var pts = S.data.diario || []; if (!pts.length) { box.append(el('div', 'empty', 'Sem dados diários.')); return; }
+    var corte = S.data.periodo.corte, W = Math.max(320, box.clientWidth - 40), H = 280, pl = 52, pr = 12, pt = 16, pb = 30;
+    var vals = pts.map(function (p) { return p[met[0]]; }), bruto = Math.max.apply(null, vals) * 1.08 || 1, min = 0;
+    var passoY = (function (v) { var e = Math.pow(10, Math.floor(Math.log10(v))), f = v / e; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * e; })(bruto / 4);
+    if (met[0] === 'engajamento') passoY = Math.max(0.05, Math.ceil(passoY * 20) / 20);
+    if (met[0] === 'duracao') passoY = Math.max(30, Math.ceil(passoY / 30) * 30);
+    var max = Math.ceil(bruto / passoY) * passoY;
+    var x = function (i) { return pl + (pts.length === 1 ? (W - pl - pr) / 2 : i * (W - pl - pr) / (pts.length - 1)); };
+    var y = function (v) { return pt + (1 - (v - min) / (max - min)) * (H - pt - pb); };
+    var NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', met[1] + ' por dia, antes e depois do novo layout');
+    function sv(tag, at) { var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); svg.append(e); return e; }
+    for (var g = 0; g <= Math.round(max / passoY); g++) { var gv = g * passoY, gy = y(gv); sv('line', { x1: pl, x2: W - pr, y1: gy, y2: gy, stroke: 'var(--line)', 'stroke-width': 1 }); var tx = sv('text', { x: pl - 8, y: gy + 4, 'text-anchor': 'end', class: 'ax' }); tx.textContent = met[2](gv); }
+    var passo = Math.max(1, Math.ceil(pts.length / Math.floor((W - pl) / 64)));
+    pts.forEach(function (p, i) { if (i % passo === 0 || i === pts.length - 1) { var t = sv('text', { x: x(i), y: H - 8, 'text-anchor': 'middle', class: 'ax' }); t.textContent = F.data(p.data); } });
+    var ic = pts.findIndex(function (p) { return p.data >= corte; });
+    var antes = pts.slice(0, ic < 0 ? pts.length : ic), depois = ic < 0 ? [] : pts.slice(ic);
+    function linha(lista, off, cor) {
+      if (!lista.length) return;
+      var d = lista.map(function (p, i) { return (i ? 'L' : 'M') + x(i + off).toFixed(1) + ' ' + y(p[met[0]]).toFixed(1); }).join(' ');
+      sv('path', { d: d, fill: 'none', stroke: cor, 'stroke-width': 2.5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' });
+      lista.forEach(function (p, i) { sv('circle', { cx: x(i + off), cy: y(p[met[0]]), r: lista.length > 40 ? 0 : 3.5, fill: 'var(--card)', stroke: cor, 'stroke-width': 2 }); });
+    }
+    if (ic > 0) { var xc = (x(ic - 1) + x(ic)) / 2; sv('line', { x1: xc, x2: xc, y1: pt - 6, y2: H - pb, stroke: 'var(--ink-2)', 'stroke-width': 1.5, 'stroke-dasharray': '4 4' }); var lt = sv('text', { x: xc + 6, y: pt + 4, class: 'ax', style: 'font-weight:700;fill:var(--ink-2)' }); lt.textContent = 'Novo layout'; }
+    linha(antes, 0, 'var(--antes)');
+    if (antes.length && depois.length) { var a1 = antes[antes.length - 1]; sv('path', { d: 'M' + x(ic - 1) + ' ' + y(a1[met[0]]) + ' L' + x(ic) + ' ' + y(depois[0][met[0]]), stroke: 'var(--antes)', 'stroke-width': 2, 'stroke-dasharray': '2 4', fill: 'none' }); }
+    linha(depois, ic < 0 ? 0 : ic, 'var(--depois)');
+    // média de cada período
+    [[antes, 0, 'var(--antes)'], [depois, ic, 'var(--depois)']].forEach(function (z) {
+      if (!z[0].length) return; var m = z[0].reduce(function (s, p) { return s + p[met[0]]; }, 0) / z[0].length;
+      sv('line', { x1: x(z[1]), x2: x(z[1] + z[0].length - 1) + (z[0].length === 1 ? 10 : 0), y1: y(m), y2: y(m), stroke: z[2], 'stroke-width': 1.5, 'stroke-dasharray': '1 5', 'stroke-linecap': 'round', opacity: .9 });
+    });
+    var hov = sv('line', { x1: 0, x2: 0, y1: pt, y2: H - pb, stroke: 'var(--muted)', 'stroke-width': 1, opacity: 0 });
+    box.append(svg);
+    var tip = el('div', 'tip'); tip.hidden = true; box.append(tip);
+    svg.addEventListener('mousemove', function (ev) {
+      var r = svg.getBoundingClientRect(), mx = (ev.clientX - r.left) * W / r.width, i = Math.round((mx - pl) / ((W - pl - pr) / Math.max(1, pts.length - 1)));
+      i = Math.max(0, Math.min(pts.length - 1, i)); var p = pts[i];
+      hov.setAttribute('x1', x(i)); hov.setAttribute('x2', x(i)); hov.setAttribute('opacity', 1);
+      tip.hidden = false; tip.replaceChildren(el('b', '', F.dataL(p.data) + (p.data >= corte ? ' · novo layout' : ' · layout antigo')), el('br'), document.createTextNode(met[1] + ': ' + met[2](p[met[0]])));
+      tip.style.left = (x(i) * r.width / W + 20) + 'px'; tip.style.top = (y(p[met[0]]) * r.height / H + 18) + 'px';
+    });
+    svg.addEventListener('mouseleave', function () { tip.hidden = true; hov.setAttribute('opacity', 0); });
+    var lg = el('div', 'leg'), l1 = el('span'), i1 = el('i'); i1.style.background = 'var(--antes)'; l1.append(i1, document.createTextNode('Layout antigo'));
+    var l2 = el('span'), i2 = el('i'); i2.style.background = 'var(--depois)'; l2.append(i2, document.createTextNode('Layout novo'));
+    var l3 = el('span'), i3 = el('i'); i3.style.background = 'repeating-linear-gradient(90deg,var(--muted) 0 2px,transparent 2px 6px)'; l3.append(i3, document.createTextNode('Média de cada período'));
+    lg.append(l2, l1, l3); box.append(lg);
+  }
+
+  // ---------- jornada ----------
+  function jornada() {
+    var box = $('#fun'); box.replaceChildren();
+    var f = S.data.funil, a = f.antes, d = f.depois;
+    var passos = [['visitantes', 'Entraram no site'], ['listagem', 'Viram uma busca ou lista de imóveis'], ['imovel', 'Abriram a página de um imóvel'], ['contato', 'Chamaram no WhatsApp ou enviaram formulário']];
+    var perdas = passos.map(function (p, i) { if (!i) return null; var prev = passos[i - 1][0]; return { a: a[prev] ? 1 - a[p[0]] / a[prev] : null, d: d[prev] ? 1 - d[p[0]] / d[prev] : null }; });
+    var pior = -1, pv = 0.01; perdas.forEach(function (x, i) { if (x && x.d != null && x.a != null && x.d - x.a > pv) { pv = x.d - x.a; pior = i; } });
+    passos.forEach(function (p, i) {
+      var st = el('div', 'st' + (i === pior ? ' pior' : ''));
+      if (i === pior) st.append(el('span', 'tag', 'Piorou mais'));
+      st.append(el('div', 'n', 'Etapa ' + (i + 1)), el('h3', '', p[1]));
+      var pa = a.visitantes ? a[p[0]] / a.visitantes : null, pd = d.visitantes ? d[p[0]] / d.visitantes : null;
+      var big = el('div', 'big', i ? F.pct(pd) : F.int(d[p[0]])); big.append(el('small', '', i ? 'dos visitantes' : 'visitantes')); st.append(big);
+      var pb = el('div', 'pb');
+      var va = a[p[0]] / D().a, vd = d[p[0]] / D().d, vm = Math.max(va, vd) || 1;
+      [['Depois', i ? pd : vd / vm, 'var(--depois)', vd], ['Antes', i ? pa : va / vm, 'var(--antes)', va]].forEach(function (r) {
+        var row = el('div'), t = el('span', 't'), ii = el('i'); ii.style.width = Math.max(1.5, (r[1] || 0) * 100) + '%'; ii.style.background = r[2]; t.append(ii);
+        row.append(el('span', '', r[0]), t, el('b', '', i ? F.pct(r[1]) : F.int(r[3]) + '/dia')); pb.append(row);
+      });
+      st.append(pb);
+      if (i) {
+        var x = perdas[i], ls = el('div', 'loss');
+        ls.append(el('strong', '', F.pct0(x.d)), document.createTextNode(' de quem estava na etapa anterior não chegou aqui '));
+        ls.append(delta(x.a, x.d, 'pp', false)); st.append(ls);
+      } else {
+        var ls0 = el('div', 'loss'); ls0.append(document.createTextNode(F.int(d.visitantes / D().d) + ' por dia · antes ' + F.int(a.visitantes / D().a) + ' '), delta(a.visitantes / D().a, d.visitantes / D().d, 'rel', true)); st.append(ls0);
+      }
+      box.append(st);
+    });
+  }
+
+  // ---------- páginas ----------
+  function paginas() {
+    var dd = D(), lista = (S.data.paginas || []).map(function (p) {
+      var t = tipoDe(p.caminho), a = p.antes, d = p.depois;
+      return { p: p, tipo: t[0], tipoNome: t[1],
+        a: a ? { vd: a.views / dd.a, tempo: a.usuarios ? a.tempo_total / a.usuarios : null, rol: a.views ? Math.min(1, a.rolagem / a.views) : null, views: a.views } : null,
+        d: d ? { vd: d.views / dd.d, tempo: d.usuarios ? d.tempo_total / d.usuarios : null, rol: d.views ? Math.min(1, d.rolagem / d.views) : null, views: d.views } : null };
+    });
+    // cards por tipo
+    var tb = $('#tipos'); tb.replaceChildren();
+    TIPOS.forEach(function (t) {
+      var itens = lista.filter(function (x) { return x.tipo === t[0]; }); if (!itens.length) return;
+      var soma = function (per, f) { return itens.reduce(function (s, x) { return s + (x.p[per] ? f(x.p[per]) : 0); }, 0); };
+      var va = soma('antes', function (o) { return o.views; }), vd = soma('depois', function (o) { return o.views; });
+      var ta = soma('antes', function (o) { return o.tempo_total; }) / (soma('antes', function (o) { return o.usuarios; }) || 1), td = soma('depois', function (o) { return o.tempo_total; }) / (soma('depois', function (o) { return o.usuarios; }) || 1);
+      var ra = va ? soma('antes', function (o) { return o.rolagem; }) / va : null, rd = vd ? soma('depois', function (o) { return o.rolagem; }) / vd : null;
+      var b = el('button', 'card tp' + (S.tipo === t[0] ? ' on' : '')); b.type = 'button';
+      var tv = el('div', 'tv', F.dia(vd / dd.d)); tv.append(el('small', '', 'vistas/dia'));
+      var tr = el('div', 'tr'); tr.append(delta(va / dd.a, vd / dd.d, 'rel', true));
+      var tr2 = el('div', 'tr'); tr2.append(document.createTextNode('Tempo ' + F.tempo(td)), delta(va ? ta : null, vd ? td : null, 'rel', true));
+      var tr3 = el('div', 'tr'); tr3.append(document.createTextNode('Até o fim ' + F.pct0(Math.min(1, rd))), delta(ra, rd, 'pp', true));
+      b.append(el('div', 'tn', t[1]), tv, tr, tr2, tr3);
+      b.onclick = function () { S.tipo = S.tipo === t[0] ? null : t[0]; S.limP = 15; paginas(); };
+      tb.append(b);
+    });
+    var L = lista.filter(function (x) { return !S.tipo || x.tipo === S.tipo; }).sort(function (p, q) { return ((q.d && q.d.views) || 0) - ((p.d && p.d.views) || 0); });
+    var tab = $('#tpag'); tab.replaceChildren();
+    var th = el('thead'), hr = el('tr'); ['Página', 'Vistas por dia', 'Tempo médio na página', 'Leram até o fim', 'Vistas no período'].forEach(function (h) { hr.append(el('th', '', h)); }); th.append(hr); tab.append(th);
+    var tbd = el('tbody');
+    L.slice(0, S.limP).forEach(function (x) {
+      var tr = el('tr'), c0 = el('td'), pg = el('div', 'pg'), nm = el('b');
+      if (!S.tipo) nm.append(el('span', 'tt', x.tipoNome.split(' ')[0] === 'Página' ? (x.tipo === 'home' ? 'Início' : 'Imóvel') : x.tipoNome.split(' ')[0]));
+      nm.append(document.createTextNode(nomePagina(x.p.caminho)));
+      var lk = el('a', '', x.p.caminho); lk.href = (S.data.site || '') + x.p.caminho; lk.target = '_blank'; lk.rel = 'noopener'; lk.title = x.p.caminho;
+      pg.append(nm, lk); c0.append(pg); tr.append(c0);
+      tr.append(cel(x.d && x.d.vd, x.a && x.a.vd, F.dia, 'rel', true), cel(x.d && x.d.tempo, x.a && x.a.tempo, F.tempo, 'rel', true), cel(x.d && x.d.rol, x.a && x.a.rol, F.pct0, 'pp', true));
+      tr.append(el('td', '', F.int(x.d && x.d.views)));
+      tbd.append(tr);
+    });
+    if (!L.length) { var er = el('tr'), ec = el('td', 'empty', 'Nenhuma página.'); ec.colSpan = 5; er.append(ec); tbd.append(er); }
+    tab.append(tbd);
+    var fp = $('#fpag'); fp.replaceChildren();
+    if (L.length > S.limP) { var mb = el('button', 'more', 'Ver mais ' + Math.min(15, L.length - S.limP) + ' de ' + (L.length - S.limP)); mb.type = 'button'; mb.onclick = function () { S.limP += 15; paginas(); }; fp.append(mb); } else fp.hidden = true;
+    if (L.length > S.limP) fp.hidden = false;
+  }
+  function cel(vd, va, fmt, tipo, melhorAlto) {
+    var td = el('td'); td.append(el('span', 'v', fmt(vd)));
+    var d = el('span', 'd'); if (va != null && vd != null) { d.append(delta(va, vd, tipo, melhorAlto)); d.append(el('span', 'old', ' antes ' + fmt(va))); } else if (vd != null) d.append(el('span', 'old', 'nova no período')); else d.append(el('span', 'old', 'sem visitas agora'));
+    td.append(d); return td;
+  }
+
+  // ---------- entradas ----------
+  function entradas() {
+    var dd = D(), L = (S.data.entradas || []).filter(function (x) { return x.depois && x.depois.sessoes >= Math.max(2, dd.d); })
+      .sort(function (p, q) { return q.depois.sessoes - p.depois.sessoes; });
+    var tab = $('#tent'); tab.replaceChildren();
+    var th = el('thead'), hr = el('tr'); ['Página de entrada', 'Entradas por dia', 'Saíram sem interagir', 'Tempo médio da visita', 'Viraram contato'].forEach(function (h) { hr.append(el('th', '', h)); }); th.append(hr); tab.append(th);
+    var tbd = el('tbody');
+    L.slice(0, S.limE).forEach(function (x) {
+      var a = x.antes, d = x.depois, tr = el('tr'), c0 = el('td'), pg = el('div', 'pg'), lk = el('a', '', x.caminho);
+      lk.href = (S.data.site || '') + x.caminho; lk.target = '_blank'; lk.rel = 'noopener';
+      pg.append(el('b', '', nomePagina(x.caminho)), lk); c0.append(pg); tr.append(c0);
+      tr.append(cel(d.sessoes / dd.d, a ? a.sessoes / dd.a : null, F.dia, 'rel', true), cel(d.rejeicao, a ? a.rejeicao : null, F.pct0, 'pp', false), cel(d.duracao, a ? a.duracao : null, F.tempo, 'rel', true),
+        cel(d.sessoes ? d.contatos / d.sessoes : null, a && a.sessoes ? a.contatos / a.sessoes : null, F.pct, 'pp', true));
+      tbd.append(tr);
+    });
+    if (!L.length) { var er = el('tr'), ec = el('td', 'empty', 'Sem dados de entrada.'); ec.colSpan = 5; er.append(ec); tbd.append(er); }
+    tab.append(tbd);
+    var fe = $('#fent'); fe.replaceChildren(); fe.hidden = L.length <= S.limE;
+    if (L.length > S.limE) { var mb = el('button', 'more', 'Ver mais ' + Math.min(12, L.length - S.limE) + ' de ' + (L.length - S.limE)); mb.type = 'button'; mb.onclick = function () { S.limE += 12; entradas(); }; fe.append(mb); }
+  }
+
+  // ---------- ações ----------
+  function acoes() {
+    var dd = D(), box = $('#acts'); box.replaceChildren();
+    var ev = {}; (S.data.eventos || []).forEach(function (e) { ev[e.nome] = e; });
+    var cards = [];
+    // WhatsApp por número
+    var grupos = {}; (S.data.links || []).forEach(function (l) {
+      if (!WHATS.test(l.dominio + ' ' + l.url)) return; var num = (l.url.match(/(\d{12,13})/) || [])[1], nome = NUMEROS[num] || 'WhatsApp' + (num ? ' (' + num.slice(-8, -4) + '-' + num.slice(-4) + ')' : '');
+      grupos[nome] = grupos[nome] || { a: 0, d: 0 }; grupos[nome].a += l.antes ? l.antes.total : 0; grupos[nome].d += l.depois ? l.depois.total : 0;
+    });
+    var wa = contatosWhats('antes'), wd = contatosWhats('depois');
+    cards.push({ nome: 'Cliques no WhatsApp', a: wa, d: wd, desc: Object.keys(grupos).sort(function (p, q) { return grupos[q].d - grupos[p].d; }).map(function (k) { return k + ': ' + F.dia(grupos[k].d / dd.d) + '/dia'; }).join(' · ') || 'Nenhum clique em link de WhatsApp medido.', peso: 100 });
+    [['form_submit', 90], ['generate_lead', 88], ['form_start', 70], ['view_search_results', 80], ['scroll', 60], ['file_download', 30], ['video_start', 20]].forEach(function (k) {
+      var e = ev[k[0]]; if (!e) return; cards.push({ nome: EVENTOS[k[0]], a: e.antes ? e.antes.total : 0, d: e.depois ? e.depois.total : 0, desc: 'Evento: ' + k[0], peso: k[1] });
+    });
+    var outros = (S.data.links || []).filter(function (l) { return !WHATS.test(l.dominio + ' ' + l.url); });
+    if (outros.length) {
+      var oa = outros.reduce(function (s, l) { return s + (l.antes ? l.antes.total : 0); }, 0), od = outros.reduce(function (s, l) { return s + (l.depois ? l.depois.total : 0); }, 0);
+      var top = {}; outros.forEach(function (l) { top[l.dominio] = (top[l.dominio] || 0) + (l.depois ? l.depois.total : 0); });
+      cards.push({ nome: 'Cliques em outros sites', a: oa, d: od, desc: Object.keys(top).sort(function (p, q) { return top[q] - top[p]; }).slice(0, 3).join(', '), peso: 40 });
+    }
+    cards.forEach(function (c) {
+      var k = el('div', 'card ac' + (!c.a && !c.d ? ' off' : '')), v = el('div', 'av', F.dia(c.d / dd.d)); v.append(el('small', '', 'por dia'));
+      var r = el('div', 'ar'); r.append(delta(c.a / dd.a, c.d / dd.d, 'rel', true), document.createTextNode('antes ' + F.dia(c.a / dd.a) + '/dia'));
+      k.append(el('div', 'an', c.nome), v, r, el('div', 'ad', c.desc)); box.append(k);
+    });
+    // todos
+    var tab = $('#tev'); tab.replaceChildren();
+    var th = el('thead'), hr = el('tr'); ['Evento', 'Por dia (depois)', 'Por dia (antes)', 'Pessoas (depois)'].forEach(function (h) { hr.append(el('th', '', h)); }); th.append(hr); tab.append(th);
+    var tbd = el('tbody');
+    (S.data.eventos || []).slice().sort(function (p, q) { return ((q.depois && q.depois.total) || 0) - ((p.depois && p.depois.total) || 0); }).forEach(function (e) {
+      var tr = el('tr'), c0 = el('td'), pg = el('div', 'pg'); pg.append(el('b', '', EVENTOS[e.nome] || e.nome), el('span', 'old', e.nome)); c0.append(pg); tr.append(c0);
+      var c1 = el('td'); c1.append(el('span', 'v', F.dia(e.depois ? e.depois.total / dd.d : 0)), el('span', 'd')); c1.lastChild.append(delta(e.antes ? e.antes.total / dd.a : 0, e.depois ? e.depois.total / dd.d : 0, 'rel', true));
+      tr.append(c1, el('td', '', F.dia(e.antes ? e.antes.total / dd.a : 0)), el('td', '', F.int(e.depois ? e.depois.usuarios : 0)));
+      tbd.append(tr);
+    });
+    tab.append(tbd);
+  }
+
+  // ---------- dispositivos ----------
+  function dispositivos() {
+    var dd = D(), box = $('#devs'); box.replaceChildren();
+    var L = (S.data.dispositivos || []).filter(function (x) { return x.depois; }).sort(function (p, q) { return q.depois.sessoes - p.depois.sessoes; });
+    var tot = L.reduce(function (s, x) { return s + x.depois.sessoes; }, 0);
+    L.forEach(function (x) {
+      var a = x.antes || {}, d = x.depois, c = el('div', 'card dv'), h = el('h3', '', DISP[x.nome] || x.nome); h.append(el('small', '', F.pct0(d.sessoes / (tot || 1)) + ' das visitas')); c.append(h);
+      var rows = el('div', 'rows');
+      [['Visitas por dia', F.dia(d.sessoes / dd.d), delta(a.sessoes / dd.a, d.sessoes / dd.d, 'rel', true)],
+        ['Engajamento', F.pct(d.engajamento), delta(a.engajamento, d.engajamento, 'pp', true)],
+        ['Saíram sem interagir', F.pct(d.rejeicao), delta(a.rejeicao, d.rejeicao, 'pp', false)],
+        ['Tempo médio', F.tempo(d.duracao), delta(a.duracao, d.duracao, 'rel', true)],
+        ['Visitantes que entraram em contato', F.pct(d.usuarios ? d.contatos / d.usuarios : null), delta(a.usuarios ? a.contatos / a.usuarios : null, d.usuarios ? d.contatos / d.usuarios : null, 'pp', true)],
+      ].forEach(function (r) { var row = el('div', 'row'); row.append(el('span', '', r[0]), el('b', '', r[1]), r[2]); rows.append(row); });
+      c.append(rows); box.append(c);
+    });
+  }
+
+  // ---------- canais ----------
+  function canais() {
+    var dd = D(), tab = $('#tcan'); tab.replaceChildren();
+    var th = el('thead'), hr = el('tr'); ['Origem', 'Visitas por dia', 'Engajamento', 'Saíram sem interagir', 'Participação'].forEach(function (h) { hr.append(el('th', '', h)); }); th.append(hr); tab.append(th);
+    var L = (S.data.canais || []).filter(function (x) { return x.depois; }).sort(function (p, q) { return q.depois.sessoes - p.depois.sessoes; });
+    var tot = L.reduce(function (s, x) { return s + x.depois.sessoes; }, 0), tbd = el('tbody');
+    L.forEach(function (x) {
+      var a = x.antes, d = x.depois, tr = el('tr'), c0 = el('td'), pg = el('div', 'pg'); pg.append(el('b', '', CANAIS[x.nome] || x.nome)); c0.append(pg); tr.append(c0);
+      tr.append(cel(d.sessoes / dd.d, a ? a.sessoes / dd.a : null, F.dia, 'rel', true), cel(d.engajamento, a ? a.engajamento : null, F.pct, 'pp', true), cel(d.rejeicao, a ? a.rejeicao : null, F.pct, 'pp', false), el('td', '', F.pct0(d.sessoes / (tot || 1))));
+      tbd.append(tr);
+    });
+    tab.append(tbd);
+  }
+
+  // ---------- mapa de calor ----------
+  function mapaCalor() {
+    var box = $('#heat'); box.replaceChildren(); var t = el('div');
+    if (S.data.clarity) {
+      t.append(el('h3', '', 'Mapas de calor e gravações das visitas'), el('p', '', 'Veja onde as pessoas clicam, até onde rolam cada página e assista a gravações anônimas de visitas reais no novo layout. Os mapas são do Microsoft Clarity.'));
+      var b = el('a', 'btn', 'Abrir mapas de calor ↗'); b.href = S.data.clarity; b.target = '_blank'; b.rel = 'noopener'; t.append(b);
+    } else {
+      t.append(el('h3', '', 'Mapa de calor ainda não ativado'), el('p', '', 'O Google Analytics não faz mapa de calor. Para ver onde as pessoas clicam e até onde rolam, falta instalar o Microsoft Clarity (gratuito) no site. Ele começa a registrar a partir do dia da instalação.'));
+      var ol = el('ol'); ['Criar o projeto em clarity.microsoft.com com o endereço do site.', 'Instalar pelo Google Tag Manager do site (GTM-PPGG957), sem mexer no código.', 'Colocar o link do projeto do Clarity na variável CLARITY_URL da Vercel; o botão aparece aqui.'].forEach(function (s) { ol.append(el('li', '', s)); }); t.append(ol);
+    }
+    var art = el('div', 'heatart'); art.setAttribute('aria-hidden', 'true');
+    [[18, 22, 90, 'rgba(255,61,0,.85)'], [58, 30, 70, 'rgba(255,170,0,.7)'], [36, 64, 110, 'rgba(255,107,0,.6)'], [76, 70, 60, 'rgba(255,214,0,.55)'], [12, 80, 50, 'rgba(255,170,0,.45)']].forEach(function (s) {
+      var i = el('i'); i.style.left = s[0] + '%'; i.style.top = s[1] + '%'; i.style.width = s[2] + 'px'; i.style.height = s[2] + 'px'; i.style.background = s[3]; art.append(i);
+    });
+    box.append(t, art);
+  }
+
+  // ---------- eventos ----------
+  $$('[data-j]').forEach(function (b) { b.onclick = function () { if (S.janela === b.dataset.j) return; S.janela = b.dataset.j; salvaUrl(); carrega(); }; });
+  $$('[data-modo]').forEach(function (b) { b.onclick = function () { S.modo = b.dataset.modo; salvaPref('modo', S.modo); render(); }; });
+  $('#fim').onchange = function (e) { if (!e.target.value) return; S.fim = e.target.value; salvaUrl(); carrega(); };
+  var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (S.data) diario(); }, 150); });
+  carrega();
+})();
+</script>
+</body>
+</html>

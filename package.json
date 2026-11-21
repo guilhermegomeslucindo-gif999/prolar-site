@@ -1,0 +1,8 @@
+{
+  "name": "prolar-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Painel de performance do site da Prolar Imóveis (Google Analytics 4) — QH4",
+  "engines": { "node": ">=18" },
+  "scripts": { "test": "node test/site.test.js" }
+}
