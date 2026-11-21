@@ -27,6 +27,11 @@ const env = (o) => { Object.assign(process.env, o); };
   const p90 = periodos({ corte: '2026-11-17', fim: '2026-11-20', janela: '90' }, '2026-11-17');
   assert.strictEqual(p90.antes.inicio, '2026-08-19'); assert.strictEqual(p90.antes.fim, '2026-11-16');
 
+  const pl = periodos({ inicio: '2026-09-01', fim: '2026-09-30' }, '2026-11-17');
+  assert.strictEqual(pl.modo, 'livre'); assert.deepStrictEqual(pl.depois, { inicio: '2026-09-01', fim: '2026-09-30', dias: 30 });
+  assert.deepStrictEqual(pl.antes, { inicio: '2026-08-01', fim: '2026-08-31', dias: 31 });
+  const pp = periodos({ inicio: '2026-09-10', fim: '2026-09-19' }, '2026-11-17');
+  assert.deepStrictEqual(pp.antes, { inicio: '2026-08-31', fim: '2026-09-09', dias: 10 });
   // sem credencial
   env({ GA_CREDENTIALS: '', GA_PROPERTY_ID: '287762293' }); handler._limpa(); _reset();
   let r = await chama({});

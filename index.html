@@ -37,6 +37,9 @@
 .seg button{font:600 12.5px var(--f);color:inherit;background:none;border:0;border-radius:999px;padding:7px 13px;cursor:pointer;opacity:.85;white-space:nowrap}
 .seg button.on{background:#fff;color:#1A1714;opacity:1}
 .ctl .seg{max-width:100%;overflow-x:auto;scrollbar-width:none}
+.grp{display:inline-flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:100%}
+.dates select{font:600 12px var(--f);color:inherit;background:transparent;border:0;padding:4px 0;cursor:pointer}
+.dates select option{color:#1A1714}
 .lbl{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;opacity:.8;margin-right:2px}
 .dates{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;background:rgba(0,0,0,.16);border:1px solid rgba(255,255,255,.18);font-size:12px}
 .dates input{font:600 12px var(--f);color:inherit;background:transparent;border:0;color-scheme:dark;padding:4px 0}
@@ -188,11 +191,18 @@ details.all summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--in
       <div class="bar">
         <img class="logo" src="img/logo-net-branco.png" alt="Prolar Netimóveis">
         <div class="ctl">
-          <span class="lbl">Comparar com</span>
-          <div class="seg" id="janela" role="group" aria-label="Período de comparação">
-            <button type="button" data-j="igual">Mesmo nº de dias</button><button type="button" data-j="30">30 dias antes</button><button type="button" data-j="60">60 dias antes</button><button type="button" data-j="90">90 dias antes</button>
-          </div>
-          <label class="dates">até <input type="date" id="fim" aria-label="Último dia"></label>
+          <div class="seg" role="group" aria-label="Tipo de análise"><button type="button" data-vista="layout">Novo layout</button><button type="button" data-vista="livre">Período livre</button></div>
+          <span class="grp" id="gLayout">
+            <span class="lbl">Comparar com</span>
+            <div class="seg" id="janela" role="group" aria-label="Período de comparação">
+              <button type="button" data-j="igual">Mesmo nº de dias</button><button type="button" data-j="30">30 dias antes</button><button type="button" data-j="60">60 dias antes</button><button type="button" data-j="90">90 dias antes</button>
+            </div>
+            <label class="dates">até <input type="date" id="fim" aria-label="Último dia"></label>
+          </span>
+          <span class="grp" id="gLivre" hidden>
+            <label class="dates sel">Mês <select id="mes" aria-label="Escolher mês"></select></label>
+            <label class="dates">de <input type="date" id="lini" aria-label="Primeiro dia"> até <input type="date" id="lfim" aria-label="Último dia"></label>
+          </span>
           <div class="seg" role="group" aria-label="Modo"><button type="button" data-modo="claro">Claro</button><button type="button" data-modo="escuro">Escuro</button></div>
         </div>
       </div>
@@ -213,12 +223,12 @@ details.all summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--in
     <div class="alert" id="aviso" hidden></div>
 
     <section class="sec" aria-label="Leitura rápida">
-      <div class="sec-h"><div><span class="k">Resumo</span><h2>O que mudou com o novo layout</h2><p>Leitura automática das maiores diferenças entre os dois períodos, incluindo possíveis falhas de medição.</p></div></div>
+      <div class="sec-h"><div><span class="k">Resumo</span><h2 id="resh">O que mudou com o novo layout</h2><p id="resp">Leitura automática das maiores diferenças entre os dois períodos, incluindo possíveis falhas de medição.</p></div></div>
       <div class="ins" id="ins"></div>
     </section>
 
     <section class="sec" aria-label="Dia a dia">
-      <div class="sec-h"><div><span class="k">Dia a dia</span><h2 id="dh">Visitantes por dia</h2><p>A linha tracejada marca a troca de layout.</p></div>
+      <div class="sec-h"><div><span class="k">Dia a dia</span><h2 id="dh">Visitantes por dia</h2><p id="dsub">A linha tracejada marca a troca de layout.</p></div>
         <div class="chips" id="dmet"></div></div>
       <div class="card chart" id="chart"></div>
     </section>
@@ -274,7 +284,7 @@ details.all summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--in
   function lePref(k, d) { try { return localStorage.getItem('prsite.' + k) || d; } catch (e) { return d; } }
   function salvaPref(k, v) { try { localStorage.setItem('prsite.' + k, v); } catch (e) { } }
   var url = new URLSearchParams(location.search);
-  var S = { janela: url.get('janela') || 'igual', fim: url.get('fim') || '', modo: url.get('modo') || lePref('modo', 'claro'), data: null, erro: null, carregando: false, dmet: 'usuarios', tipo: null, limP: 15, limE: 12 };
+  var S = { vista: url.get('inicio') ? 'livre' : 'layout', ini: url.get('inicio') || '', janela: url.get('janela') || 'igual', fim: url.get('fim') || '', modo: url.get('modo') || lePref('modo', 'claro'), data: null, erro: null, carregando: false, dmet: 'usuarios', tipo: null, limP: 15, limE: 12 };
 
   // ---------- formatos ----------
   var F = {
@@ -348,16 +358,34 @@ details.all summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--in
   var WHATS = /(wa\.me|whatsapp\.com)/i;
   var NUMEROS = { '5531920061812': 'WhatsApp de venda', '5531935000825': 'WhatsApp de locação' };
 
+  var MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  function TX() {
+    var livre = S.data && S.data.periodo.modo === 'livre';
+    return livre ? { d: 'Período', a: 'Anterior', legD: 'Período escolhido', legA: 'Período anterior', marca: 'Início do período', no: 'neste período', apos: 'neste período', livre: true }
+      : { d: 'Depois', a: 'Antes', legD: 'Layout novo', legA: 'Layout antigo', marca: 'Novo layout', no: 'no novo layout', apos: 'depois de ' + (S.data ? F.data(S.data.periodo.corte) : ''), livre: false };
+  }
+  var ymd = function (d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  function ontem() { var d = new Date(); d.setDate(d.getDate() - 1); return ymd(d); }
+  function mesInteiro(ini, fim) { var a = new Date(ini + 'T12:00:00'), b = new Date(fim + 'T12:00:00'), ult = new Date(a.getFullYear(), a.getMonth() + 1, 0); return a.getDate() === 1 && b.getMonth() === a.getMonth() && b.getFullYear() === a.getFullYear() && (b.getDate() === ult.getDate() || fim === ontem()); }
+  (function () {
+    var sel = $('#mes'), d = new Date(); d.setDate(1); sel.append(new Option('Escolher…', ''));
+    for (var i = 0; i < 18; i++) { var v = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); sel.append(new Option(cap(MESES[d.getMonth()]) + ' ' + d.getFullYear(), v)); d.setMonth(d.getMonth() - 1); }
+  })();
+  function escolheMes(v) {
+    var y = +v.slice(0, 4), m = +v.slice(5, 7), ini = v + '-01', fim = ymd(new Date(y, m, 0)), o = ontem();
+    if (fim > o) fim = o; if (ini > fim) ini = fim; S.ini = ini; S.fim = fim;
+  }
+
   // ---------- carga ----------
   function salvaUrl() {
-    var q = new URLSearchParams(); if (S.janela !== 'igual') q.set('janela', S.janela); if (S.fim) q.set('fim', S.fim);
+    var q = new URLSearchParams(); if (S.vista === 'livre') { q.set('inicio', S.ini); q.set('fim', S.fim); } else { if (S.janela !== 'igual') q.set('janela', S.janela); if (S.fim) q.set('fim', S.fim); }
     history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : ''));
   }
   function carrega() {
     S.carregando = true; S.erro = null; render();
-    var q = new URLSearchParams({ janela: S.janela }); if (S.fim) q.set('fim', S.fim);
+    var q = S.vista === 'livre' ? new URLSearchParams({ inicio: S.ini, fim: S.fim }) : new URLSearchParams({ janela: S.janela }); if (S.vista !== 'livre' && S.fim) q.set('fim', S.fim);
     fetch('/api/site?' + q).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
-      .then(function (x) { if (!x.ok) throw new Error(x.j.erro || 'Erro ao carregar.'); S.data = x.j; if (!S.fim) S.fim = x.j.periodo.depois.fim; })
+      .then(function (x) { if (!x.ok) throw new Error(x.j.erro || 'Erro ao carregar.'); S.data = x.j; if (!S.fim) S.fim = x.j.periodo.depois.fim; if (S.vista === 'livre') { S.ini = x.j.periodo.depois.inicio; S.fim = x.j.periodo.depois.fim; } })
       .catch(function (e) { S.erro = e.message || 'Não foi possível carregar os dados.'; })
       .then(function () { S.carregando = false; render(); });
   }
@@ -385,7 +413,13 @@ details.all summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--in
     $$('[data-modo]').forEach(function (b) { b.classList.toggle('on', b.dataset.modo === S.modo); });
     var e = $('#err'); e.hidden = !S.erro; e.replaceChildren(); if (S.erro) e.append(el('b', '', 'Não foi possível carregar. '), document.createTextNode(S.erro));
     var av = $('#aviso'); av.hidden = !(S.data && S.data.aviso); av.textContent = (S.data && S.data.aviso) || '';
-    if (S.data) $('#fim').value = S.data.periodo.depois.fim;
+    $$('[data-vista]').forEach(function (b) { b.classList.toggle('on', b.dataset.vista === S.vista); });
+    $('#gLayout').hidden = S.vista !== 'layout'; $('#gLivre').hidden = S.vista !== 'livre';
+    if (S.data && S.vista === 'layout') $('#fim').value = S.data.periodo.depois.fim;
+    if (S.vista === 'livre') { $('#lini').value = S.ini; $('#lfim').value = S.fim; $('#mes').value = S.ini && mesInteiro(S.ini, S.fim) ? S.ini.slice(0, 7) : ''; }
+    var tx = TX(); $('#resh').textContent = tx.livre ? 'Destaques do período' : 'O que mudou com o novo layout';
+    $('#resp').textContent = tx.livre ? 'Leitura automática das maiores diferenças em relação ao período anterior (mês anterior, quando você escolhe um mês).' : 'Leitura automática das maiores diferenças entre os dois períodos, incluindo possíveis falhas de medição.';
+    $('#dsub').textContent = tx.livre ? 'Em cinza, o período anterior, para referência.' : 'A linha tracejada marca a troca de layout.';
     capa(); numeros();
     if (!S.data) { ['#ins', '#fun', '#tipos', '#acts', '#devs'].forEach(function (s) { var b = $(s); b.replaceChildren(); var k = el('div', 'skel'); k.style.height = '140px'; k.style.gridColumn = '1/-1'; b.append(k); }); return; }
     leitura(); diario(); jornada(); paginas(); entradas(); acoes(); dispositivos(); canais(); mapaCalor();
@@ -395,9 +429,11 @@ details.all summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--in
     var c = $('#cmp'); c.replaceChildren(); var m = $('#meta'); m.replaceChildren();
     if (!S.data) { $('#h1').textContent = 'Novo layout'; m.textContent = S.carregando ? 'Carregando dados do Google Analytics…' : ''; return; }
     var p = S.data.periodo;
-    $('#h1').textContent = 'Novo layout desde ' + F.data(p.corte);
-    var a = el('span'), ia = el('i'); ia.style.background = 'rgba(255,255,255,.45)'; a.append(ia, document.createTextNode('Antes: ' + F.data(p.antes.inicio) + ' a ' + F.data(p.antes.fim) + ' · ' + p.antes.dias + ' dias'));
-    var d = el('span'), id = el('i'); id.style.background = '#fff'; d.append(id, document.createTextNode('Depois: ' + F.data(p.depois.inicio) + ' a ' + F.data(p.depois.fim) + ' · ' + p.depois.dias + (p.depois.dias === 1 ? ' dia' : ' dias')));
+    var tx = TX();
+    if (tx.livre) { var di = new Date(p.depois.inicio + 'T12:00:00'); $('#h1').textContent = mesInteiro(p.depois.inicio, p.depois.fim) ? cap(MESES[di.getMonth()]) + ' de ' + di.getFullYear() : F.dataL(p.depois.inicio) + ' a ' + F.dataL(p.depois.fim); }
+    else $('#h1').textContent = 'Novo layout desde ' + F.data(p.corte);
+    var a = el('span'), ia = el('i'); ia.style.background = 'rgba(255,255,255,.45)'; a.append(ia, document.createTextNode((tx.livre ? 'Comparado com: ' : 'Antes: ') + F.data(p.antes.inicio) + ' a ' + F.data(p.antes.fim) + ' · ' + p.antes.dias + ' dias'));
+    var d = el('span'), id = el('i'); id.style.background = '#fff'; d.append(id, document.createTextNode((tx.livre ? 'Período: ' : 'Depois: ') + F.data(p.depois.inicio) + ' a ' + F.data(p.depois.fim) + ' · ' + p.depois.dias + (p.depois.dias === 1 ? ' dia' : ' dias')));
     c.append(d, a);
     var h = new Date(S.data.gerado_em);
     m.append(document.createTextNode('Dados do Google Analytics'), el('br'), document.createTextNode('Consultado às ' + String(h.getHours()).padStart(2, '0') + ':' + String(h.getMinutes()).padStart(2, '0')), el('br'));
@@ -436,17 +472,17 @@ details.all summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--in
     function add(nivel, titulo, texto, peso) { L.push({ nivel: nivel, titulo: titulo, texto: texto, peso: peso }); }
     // medição
     var faltando = (S.data.eventos || []).filter(function (e) { return e.antes && e.antes.total >= Math.max(5, dd.a) && (!e.depois || e.depois.total === 0) && !/^(first_visit|session_start)$/.test(e.nome); });
-    faltando.forEach(function (e) { add('ruim', '“' + (EVENTOS[e.nome] || e.nome) + '” parou de ser registrado', 'Antes eram ' + F.dia(e.antes.total / dd.a) + ' por dia; depois de ' + F.data(S.data.periodo.corte) + ', zero. Pode ser um botão ou formulário que mudou no novo layout e deixou de ser medido. Vale conferir no Tag Manager (evento: ' + e.nome + ').', 100); });
+    faltando.forEach(function (e) { add('ruim', '“' + (EVENTOS[e.nome] || e.nome) + '” parou de ser registrado', 'No período anterior eram ' + F.dia(e.antes.total / dd.a) + ' por dia; ' + TX().apos + ', zero. Pode ser um botão ou formulário que mudou e deixou de ser medido. Vale conferir no Tag Manager (evento: ' + e.nome + ').', 100); });
     var whA = contatosWhats('antes'), whD = contatosWhats('depois');
     if (!whA && !whD) add('aviso', 'Os cliques no WhatsApp não aparecem no Analytics', 'Nenhum clique em link de WhatsApp foi registrado nos dois períodos. Sem essa medição não dá para saber quantos contatos o site gera; dá para resolver criando um evento no Tag Manager.', 90);
     var ks = (S.data.eventos || []).filter(function (e) { return e.depois && e.depois.key > 0; }).sort(function (p, q) { return q.depois.key - p.depois.key; });
     if (d.views && d.key >= d.views * 0.5) add('aviso', 'Conversões do Analytics estão infladas', 'O evento “' + (ks[0] ? ks[0].nome : 'page_view') + '” está marcado como conversão, então quase toda visita conta como conversão e a taxa de engajamento aparece perto de 100%. Por isso este painel usa tempo, páginas por visita e rolagem, e conta contato pelos cliques e leads reais. Vale desmarcar esse evento como conversão no Analytics.', 95);
     var someLinks = {}; (S.data.links || []).forEach(function (l) { var k = WHATS.test(l.dominio) ? null : /google\.com\/maps/.test(l.url) ? 'Google Maps (endereços das lojas)' : dominioBase(l.dominio); if (!k) return; someLinks[k] = someLinks[k] || { a: 0, d: 0 }; someLinks[k].a += l.antes ? l.antes.total : 0; someLinks[k].d += l.depois ? l.depois.total : 0; });
-    Object.keys(someLinks).filter(function (k) { return someLinks[k].a >= 5 && !someLinks[k].d; }).forEach(function (k) { add('aviso', 'Ninguém mais clicou em “' + k + '”', 'Antes foram ' + someLinks[k].a + ' cliques nesse link; no novo layout, nenhum. Confira se o link ainda existe ou ficou menos visível.', 75); });
+    Object.keys(someLinks).filter(function (k) { return someLinks[k].a >= 5 && !someLinks[k].d; }).forEach(function (k) { add('aviso', 'Ninguém mais clicou em “' + k + '”', 'Antes foram ' + someLinks[k].a + ' cliques nesse link; ' + TX().no + ', nenhum. Confira se o link ainda existe ou ficou menos visível.', 75); });
     var ra0 = rolagem('antes'), rd0 = rolagem('depois');
     if (ra0 != null && rd0 != null && Math.abs(rd0 - ra0) >= 0.02) add(rd0 > ra0 ? 'bom' : 'ruim', (rd0 > ra0 ? 'Mais' : 'Menos') + ' gente rolando a página até o fim', 'Foi de ' + F.pct0(ra0) + ' para ' + F.pct0(rd0) + ' das páginas vistas. ' + (rd0 < ra0 ? 'Pode ser página mais longa ou conteúdo que não prende até o final.' : ''), 70 + Math.abs(rd0 - ra0) * 300);
     var novos = (S.data.eventos || []).filter(function (e) { return (!e.antes || e.antes.total === 0) && e.depois && e.depois.total >= dd.d * 2; });
-    if (novos.length) add('aviso', 'Eventos novos depois da troca', novos.map(function (e) { return EVENTOS[e.nome] || e.nome; }).join(', ') + ' começaram a aparecer só no novo layout. Os números dessas ações não têm comparação com o período anterior.', 40);
+    if (novos.length) add('aviso', TX().livre ? 'Ações que não existiam no período anterior' : 'Eventos novos depois da troca', novos.map(function (e) { return EVENTOS[e.nome] || e.nome; }).join(', ') + ' começaram a aparecer só ' + TX().no + '. Os números dessas ações não têm comparação com o período anterior.', 40);
     // grandes números
     var rv = rel(diaria('usuarios', 'antes'), diaria('usuarios', 'depois'));
     if (rv != null && Math.abs(rv) >= 0.08) add(rv > 0 ? 'bom' : 'ruim', 'Visitantes por dia ' + (rv > 0 ? 'subiram ' : 'caíram ') + nf0.format(Math.abs(rv * 100)) + '%', 'Esse número depende mais dos anúncios e da época do que do layout. Compare com a origem do tráfego antes de concluir.', 20);
@@ -456,7 +492,7 @@ details.all summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--in
     if (ci != null && cd != null && Math.abs(cd - ci) >= 0.02) add(cd > ci ? 'bom' : 'ruim', (cd > ci ? 'Mais' : 'Menos') + ' visitantes chegando a um imóvel', F.pct0(cd) + ' dos visitantes abriram a página de algum imóvel (antes: ' + F.pct0(ci) + ').', 70 + Math.abs(cd - ci) * 300);
     var ka = f.antes.imovel ? f.antes.contato / f.antes.imovel : null, kd = f.depois.imovel ? f.depois.contato / f.depois.imovel : null;
     var ra = diaria('usuarios', 'antes') ? diaria('contatos', 'antes') / diaria('usuarios', 'antes') : null, rd = diaria('usuarios', 'depois') ? diaria('contatos', 'depois') / diaria('usuarios', 'depois') : null;
-    if (ra != null && rd != null && ra > 0 && Math.abs(rel(ra, rd)) >= 0.08) add(rd > ra ? 'bom' : 'ruim', 'Taxa de contato ' + (rd > ra ? 'subiu' : 'caiu') + ': ' + nf1.format(rd * 100) + '% dos visitantes do dia', 'Antes eram ' + nf1.format(ra * 100) + '%. É o número que mais mostra se o novo layout ajuda a gerar contato.', 85);
+    if (ra != null && rd != null && ra > 0 && Math.abs(rel(ra, rd)) >= 0.08) add(rd > ra ? 'bom' : 'ruim', 'Taxa de contato ' + (rd > ra ? 'subiu' : 'caiu') + ': ' + nf1.format(rd * 100) + '% dos visitantes do dia', 'Antes eram ' + nf1.format(ra * 100) + '%. ' + (TX().livre ? 'É o número que mais mostra se o site está gerando contato.' : 'É o número que mais mostra se o novo layout ajuda a gerar contato.') + '', 85);
     // dispositivo
     (S.data.dispositivos || []).filter(function (x) { return x.antes && x.depois && x.nome !== 'tablet'; }).forEach(function (x) {
       var dx = rel(x.antes.duracao, x.depois.duracao);
@@ -465,7 +501,7 @@ details.all summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--in
     // página com pior saída
     var home = (S.data.entradas || []).filter(function (x) { return x.caminho === '/' && x.antes && x.depois; })[0];
     if (home) { var hd = rel(home.antes.duracao, home.depois.duracao); if (hd != null && Math.abs(hd) >= 0.1) add(hd > 0 ? 'bom' : 'ruim', 'Quem entra pela página inicial ficou ' + (hd > 0 ? 'mais' : 'menos') + ' tempo', 'A visita média de quem começa pela home foi de ' + F.tempo(home.antes.duracao) + ' para ' + F.tempo(home.depois.duracao) + ', com ' + nf1.format(home.depois.pps || 0) + ' páginas por visita (antes ' + nf1.format(home.antes.pps || 0) + ').', 62); }
-    if (dd.d < 7) add('aviso', 'Ainda são só ' + dd.d + (dd.d === 1 ? ' dia' : ' dias') + ' de layout novo', 'Com poucos dias os números oscilam bastante (fim de semana, campanha nova…). As conclusões ficam mais firmes a partir de 2 semanas.', 66);
+    if (dd.d < 7 && !TX().livre) add('aviso', 'Ainda são só ' + dd.d + (dd.d === 1 ? ' dia' : ' dias') + ' de layout novo', 'Com poucos dias os números oscilam bastante (fim de semana, campanha nova…). As conclusões ficam mais firmes a partir de 2 semanas.', 66);
     L.sort(function (p, q) { return q.peso - p.peso; });
     if (!L.length) { box.append(el('div', 'card empty', 'Nenhuma diferença grande entre os dois períodos.')); return; }
     L.slice(0, 8).forEach(function (x) {
@@ -492,7 +528,7 @@ details.all summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--in
     var x = function (i) { return pl + (pts.length === 1 ? (W - pl - pr) / 2 : i * (W - pl - pr) / (pts.length - 1)); };
     var y = function (v) { return pt + (1 - (v - min) / (max - min)) * (H - pt - pb); };
     var NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
-    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', met[1] + ' por dia, antes e depois do novo layout');
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', met[1] + ' por dia: ' + TX().legA + ' e ' + TX().legD);
     function sv(tag, at) { var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); svg.append(e); return e; }
     for (var g = 0; g <= Math.round(max / passoY); g++) { var gv = g * passoY, gy = y(gv); sv('line', { x1: pl, x2: W - pr, y1: gy, y2: gy, stroke: 'var(--line)', 'stroke-width': 1 }); var tx = sv('text', { x: pl - 8, y: gy + 4, 'text-anchor': 'end', class: 'ax' }); tx.textContent = met[2](gv); }
     var passo = Math.max(1, Math.ceil(pts.length / Math.floor((W - pl) / 64)));
@@ -505,7 +541,7 @@ details.all summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--in
       sv('path', { d: d, fill: 'none', stroke: cor, 'stroke-width': 2.5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' });
       lista.forEach(function (p, i) { sv('circle', { cx: x(i + off), cy: y(p[met[0]]), r: lista.length > 40 ? 0 : 3.5, fill: 'var(--card)', stroke: cor, 'stroke-width': 2 }); });
     }
-    if (ic > 0) { var xc = (x(ic - 1) + x(ic)) / 2; sv('line', { x1: xc, x2: xc, y1: pt - 6, y2: H - pb, stroke: 'var(--ink-2)', 'stroke-width': 1.5, 'stroke-dasharray': '4 4' }); var lt = sv('text', { x: xc + 6, y: pt + 4, class: 'ax', style: 'font-weight:700;fill:var(--ink-2)' }); lt.textContent = 'Novo layout'; }
+    if (ic > 0) { var xc = (x(ic - 1) + x(ic)) / 2; sv('line', { x1: xc, x2: xc, y1: pt - 6, y2: H - pb, stroke: 'var(--ink-2)', 'stroke-width': 1.5, 'stroke-dasharray': '4 4' }); var lt = sv('text', { x: xc + 6, y: pt + 4, class: 'ax', style: 'font-weight:700;fill:var(--ink-2)' }); lt.textContent = TX().marca; }
     linha(antes, 0, 'var(--antes)');
     if (antes.length && depois.length) { var a1 = antes[antes.length - 1]; sv('path', { d: 'M' + x(ic - 1) + ' ' + y(a1[met[0]]) + ' L' + x(ic) + ' ' + y(depois[0][met[0]]), stroke: 'var(--antes)', 'stroke-width': 2, 'stroke-dasharray': '2 4', fill: 'none' }); }
     linha(depois, ic < 0 ? 0 : ic, 'var(--depois)');
@@ -521,12 +557,12 @@ details.all summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--in
       var r = svg.getBoundingClientRect(), mx = (ev.clientX - r.left) * W / r.width, i = Math.round((mx - pl) / ((W - pl - pr) / Math.max(1, pts.length - 1)));
       i = Math.max(0, Math.min(pts.length - 1, i)); var p = pts[i];
       hov.setAttribute('x1', x(i)); hov.setAttribute('x2', x(i)); hov.setAttribute('opacity', 1);
-      tip.hidden = false; tip.replaceChildren(el('b', '', F.dataL(p.data) + (p.data >= corte ? ' · novo layout' : ' · layout antigo')), el('br'), document.createTextNode(met[1] + ': ' + met[2](p[met[0]])));
+      tip.hidden = false; tip.replaceChildren(el('b', '', F.dataL(p.data) + (p.data >= corte ? ' · ' + TX().legD.toLowerCase() : ' · ' + TX().legA.toLowerCase())), el('br'), document.createTextNode(met[1] + ': ' + met[2](p[met[0]])));
       tip.style.left = (x(i) * r.width / W + 20) + 'px'; tip.style.top = (y(p[met[0]]) * r.height / H + 18) + 'px';
     });
     svg.addEventListener('mouseleave', function () { tip.hidden = true; hov.setAttribute('opacity', 0); });
-    var lg = el('div', 'leg'), l1 = el('span'), i1 = el('i'); i1.style.background = 'var(--antes)'; l1.append(i1, document.createTextNode('Layout antigo'));
-    var l2 = el('span'), i2 = el('i'); i2.style.background = 'var(--depois)'; l2.append(i2, document.createTextNode('Layout novo'));
+    var lg = el('div', 'leg'), l1 = el('span'), i1 = el('i'); i1.style.background = 'var(--antes)'; l1.append(i1, document.createTextNode(TX().legA));
+    var l2 = el('span'), i2 = el('i'); i2.style.background = 'var(--depois)'; l2.append(i2, document.createTextNode(TX().legD));
     var l3 = el('span'), i3 = el('i'); i3.style.background = 'repeating-linear-gradient(90deg,var(--muted) 0 2px,transparent 2px 6px)'; l3.append(i3, document.createTextNode('Média de cada período'));
     lg.append(l2, l1, l3); box.append(lg);
   }
@@ -546,7 +582,7 @@ details.all summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--in
       var big = el('div', 'big', i ? F.pct(pd) : F.int(d[p[0]])); big.append(el('small', '', i ? 'dos visitantes' : 'visitantes')); st.append(big);
       var pb = el('div', 'pb');
       var va = i ? a[p[0]] / D().a : diaria('usuarios', 'antes'), vd = i ? d[p[0]] / D().d : diaria('usuarios', 'depois'), vm = Math.max(va, vd) || 1;
-      [['Depois', i ? pd : vd / vm, 'var(--depois)', vd], ['Antes', i ? pa : va / vm, 'var(--antes)', va]].forEach(function (r) {
+      [[TX().d, i ? pd : vd / vm, 'var(--depois)', vd], [TX().a, i ? pa : va / vm, 'var(--antes)', va]].forEach(function (r) {
         var row = el('div'), t = el('span', 't'), ii = el('i'); ii.style.width = Math.max(1.5, (r[1] || 0) * 100) + '%'; ii.style.background = r[2]; t.append(ii);
         row.append(el('span', '', r[0]), t, el('b', '', i ? F.pct(r[1]) : F.int(r[3]) + '/dia')); pb.append(row);
       });
@@ -729,6 +765,13 @@ details.all summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--in
   $$('[data-j]').forEach(function (b) { b.onclick = function () { if (S.janela === b.dataset.j) return; S.janela = b.dataset.j; salvaUrl(); carrega(); }; });
   $$('[data-modo]').forEach(function (b) { b.onclick = function () { S.modo = b.dataset.modo; salvaPref('modo', S.modo); render(); }; });
   $('#fim').onchange = function (e) { if (!e.target.value) return; S.fim = e.target.value; salvaUrl(); carrega(); };
+  $$('[data-vista]').forEach(function (b) { b.onclick = function () {
+    if (S.vista === b.dataset.vista) return; S.vista = b.dataset.vista; S.fim = '';
+    if (S.vista === 'livre') { var d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 1); escolheMes(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0')); }
+    salvaUrl(); carrega(); }; });
+  $('#mes').onchange = function (e) { if (!e.target.value) return; escolheMes(e.target.value); salvaUrl(); carrega(); };
+  $('#lini').onchange = function (e) { if (!e.target.value) return; S.ini = e.target.value; if (S.fim < S.ini) S.fim = S.ini; salvaUrl(); carrega(); };
+  $('#lfim').onchange = function (e) { if (!e.target.value) return; S.fim = e.target.value; if (S.ini > S.fim) S.ini = S.fim; salvaUrl(); carrega(); };
   var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (S.data) diario(); }, 150); });
   carrega();
 })();
