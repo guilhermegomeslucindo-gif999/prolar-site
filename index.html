@@ -98,7 +98,7 @@
 .tip b{font-weight:700}
 
 /* Jornada */
-.fun{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;overflow:hidden}
+.fun{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;overflow:hidden}
 @media(max-width:900px){.fun{grid-template-columns:1fr}}
 .st{padding:22px 22px 20px;border-right:1px solid var(--line);position:relative;min-width:0}
 .st:last-child{border-right:0}
@@ -224,7 +224,7 @@ details.all summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--in
     </section>
 
     <section class="sec" aria-label="Jornada">
-      <div class="sec-h"><div><span class="k">Jornada</span><h2>Do primeiro acesso até o contato</h2><p>Quantos visitantes chegam a cada etapa e em qual delas mais gente fica pelo caminho.</p></div></div>
+      <div class="sec-h"><div><span class="k">Jornada</span><h2>Do primeiro acesso até o contato</h2><p>Quantos visitantes chegam a cada etapa e em qual delas mais gente fica pelo caminho. Muita gente chega direto na página de um imóvel pelos anúncios, sem passar pela busca.</p></div></div>
       <div class="card fun" id="fun"></div>
     </section>
 
@@ -235,12 +235,12 @@ details.all summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--in
     </section>
 
     <section class="sec" aria-label="Saídas">
-      <div class="sec-h"><div><span class="k">Saídas</span><h2>Por onde as pessoas entram e onde desistem</h2><p>Página pela qual a visita começou. “Saíram sem interagir” = visitas que não clicaram, não rolaram e ficaram menos de 10 segundos.</p></div></div>
+      <div class="sec-h"><div><span class="k">Saídas</span><h2>Por onde as pessoas entram e quanto avançam</h2><p>Página pela qual a visita começou. Poucas páginas por visita e pouco tempo indicam que a pessoa desistiu logo na entrada.</p></div></div>
       <div class="card"><div class="tw"><table id="tent"></table></div><div class="tfoot" id="fent"></div></div>
     </section>
 
     <section class="sec" aria-label="Ações">
-      <div class="sec-h"><div><span class="k">Ações</span><h2>O que as pessoas fazem dentro do site</h2><p>Valores por dia, para comparar períodos de tamanhos diferentes.</p></div></div>
+      <div class="sec-h"><div><span class="k">Ações</span><h2>O que as pessoas fazem dentro do site</h2><p>Valores por dia, para comparar períodos de tamanhos diferentes. Com poucos dias, números pequenos (1, 2, 3 por dia) oscilam muito.</p></div></div>
       <div class="acts" id="acts"></div>
       <details class="all"><summary>Ver todos os eventos registrados pelo Analytics</summary><div class="card" style="margin-top:10px"><div class="tw"><table id="tev"></table></div></div></details>
     </section>
@@ -260,7 +260,7 @@ details.all summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--in
       <div class="card heat" id="heat"></div>
     </section>
 
-    <p class="foot"><b>Fonte:</b> Google Analytics 4 da Prolar Imóveis. O Analytics leva algumas horas para fechar os números do dia, por isso o padrão é ir até ontem. <b>Visitantes</b> = pessoas diferentes. <b>Visita</b> = sessão. <b>Tempo médio</b> = tempo com a página aberta e em primeiro plano. <b>Engajamento</b> = visitas que duraram mais de 10 s, viram 2+ páginas ou geraram uma conversão. <b>Contato</b> = clique em link de WhatsApp, formulário enviado ou lead. Volumes aparecem por dia para que períodos de tamanhos diferentes possam ser comparados. Painel QH4.</p>
+    <p class="foot"><b>Fonte:</b> Google Analytics 4 da Prolar Imóveis. O Analytics leva algumas horas para fechar os números do dia, por isso o padrão é ir até ontem. <b>Visitantes</b> = pessoas diferentes. <b>Visita</b> = sessão. <b>Tempo médio</b> = tempo com a página aberta e em primeiro plano. <b>Rolaram até o fim</b> = páginas vistas em que a pessoa chegou a 90% da página. <b>Contato</b> = clique em link de WhatsApp, evento de WhatsApp/lead ou formulário enviado (pessoas diferentes). Volumes aparecem por dia para que períodos de tamanhos diferentes possam ser comparados. Painel QH4.</p>
   </main>
 </div>
 
@@ -305,7 +305,7 @@ details.all summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--in
     ['home', 'Página inicial', function (p) { return p === '/' || p === ''; }],
     ['busca', 'Busca de imóveis', function (p) { return /^\/(venda|aluguel|empreendimentos|busca|lancamentos|imoveis)(\/|$)/.test(p); }],
     ['imovel', 'Página do imóvel', function (p) { return /^\/(imovel|empreendimento)\//.test(p); }],
-    ['servicos', 'Contato e serviços', function (p) { return /^\/(contato|anunciar-imovel|simulador|avaliacao|financiamento|trabalhe-conosco)/.test(p); }],
+    ['servicos', 'Contato e serviços', function (p) { return /^\/(contato|anunciar-imovel|simulador|avaliacao|financiamento|trabalhe-conosco|obrigado)/.test(p); }],
     ['blog', 'Blog', function (p) { return /^\/blog/.test(p); }],
     ['cliente', 'Área do cliente', function (p) { return /^\/area-do-cliente/.test(p); }],
     ['outras', 'Institucional e outras', function () { return true; }],
@@ -316,6 +316,11 @@ details.all summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--in
   function nomePagina(p) {
     var t = tipoDe(p)[0], partes = p.split('/').filter(Boolean);
     if (t === 'home') return 'Página inicial';
+    if (p === '(not set)') return 'Sem página identificada';
+    if (/^\/obrigado/.test(p)) return 'Página de obrigado (depois de enviar contato)';
+    if (t === 'imovel' && /\/detalhe\/?$/.test(p)) return 'Imóvel · cód. ' + partes[1] + ' · detalhes';
+    if (t === 'busca' && partes[0] === 'busca') return 'Busca de imóveis';
+    if (t === 'cliente') return 'Área do cliente';
     if (t === 'imovel' && partes.length >= 2) {
       var slug = deslug(partes[2] || ''), m = slug.match(/^(.*?)\s(\d+)\squartos?\s(.*)$/);
       var nome = m ? cap(m[1]) + ' ' + m[2] + ' quartos · ' + cap(m[3].replace(/\sbelo horizonte$/i, '').replace(/\snova lima$/i, ' (Nova Lima)')) : cap(slug) || 'Imóvel';
@@ -331,10 +336,11 @@ details.all summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--in
     page_view: 'Páginas vistas', session_start: 'Visitas iniciadas', user_engagement: 'Interações com a página', scroll: 'Leram a página até o fim',
     first_visit: 'Primeira visita', click: 'Cliques em links externos', view_search_results: 'Buscas no site', form_start: 'Começaram a preencher formulário',
     form_submit: 'Formulários enviados', generate_lead: 'Leads gerados', file_download: 'Downloads', video_start: 'Vídeos iniciados', video_progress: 'Vídeos assistidos (parcial)',
-    video_complete: 'Vídeos assistidos até o fim', contact: 'Contato', whatsapp: 'WhatsApp',
+    video_complete: 'Vídeos assistidos até o fim', contact: 'Contato', whatsapp: 'Contatos por WhatsApp (formulário do site)', Telefone: 'Cliques no telefone',
+    Lead_Agendar: 'Pedidos de visita (agendar)', Lead_Simular_Financiamento: 'Simulações de financiamento', Lead_Alugar: 'Leads de aluguel', Lead_Mais_Informacoes: 'Pedidos de mais informações', Lead_Comprar: 'Leads de compra', Lead_Anunciar: 'Pedidos para anunciar imóvel',
   };
   var CANAIS = {
-    'Paid Social': 'Anúncios em redes sociais (Meta)', 'Organic Search': 'Google (busca orgânica)', 'Direct': 'Acesso direto', 'Paid Search': 'Google Ads (busca paga)',
+    'AI Assistant': 'Assistentes de IA (ChatGPT etc.)', 'Paid Social': 'Anúncios em redes sociais (Meta)', 'Organic Search': 'Google (busca orgânica)', 'Direct': 'Acesso direto', 'Paid Search': 'Google Ads (busca paga)',
     'Referral': 'Outros sites', 'Organic Social': 'Redes sociais (orgânico)', 'Email': 'E-mail', 'Unassigned': 'Não identificado', 'Cross-network': 'Campanhas Google (Performance Max)',
     'Paid Other': 'Outros anúncios', 'Organic Video': 'Vídeo (orgânico)', 'Paid Video': 'Vídeo (pago)', 'Display': 'Display', 'Organic Shopping': 'Shopping (orgânico)', 'Paid Shopping': 'Shopping (pago)', 'SMS': 'SMS', 'Mobile Push Notifications': 'Notificações',
   };
@@ -359,8 +365,11 @@ details.all summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--in
   // ---------- derivações ----------
   function porDia(o, campo, dias) { return o && o[campo] != null ? o[campo] / dias : null; }
   function D() { var p = S.data.periodo; return { a: p.antes.dias, d: p.depois.dias }; }
+  function rolagem(per) { var e = (S.data.eventos || []).filter(function (x) { return x.nome === 'scroll'; })[0], t = S.data.totais[per]; return e && e[per] && t && t.views ? e[per].total / t.views : null; }
+  var COMPART = function (l) { return WHATS.test(l.dominio) && !/(phone=|wa\.me\/)\d/.test(l.url); };
+  var dominioBase = function (d) { var p = String(d || '').replace(/^www\./, '').split('.'); return p.slice(/\.(com|net|org|gov)\.br$/.test(d) ? -3 : -2).join('.'); };
   function contatosWhats(per) {
-    return (S.data.links || []).reduce(function (s, l) { return s + (WHATS.test(l.dominio + ' ' + l.url) && l[per] ? l[per].total : 0); }, 0);
+    return (S.data.links || []).reduce(function (s, l) { return s + (WHATS.test(l.dominio + ' ' + l.url) && !COMPART(l) && l[per] ? l[per].total : 0); }, 0);
   }
 
   // ---------- render ----------
@@ -397,7 +406,7 @@ details.all summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--in
     var itens = [
       ['Visitantes por dia', F.dia(porDia(d, 'usuarios', dd.d)), porDia(a, 'usuarios', dd.a), porDia(d, 'usuarios', dd.d), 'rel', true, F.dia, true],
       ['Tempo médio por visita', F.tempo(d.duracao), a.duracao, d.duracao, 'rel', true, F.tempo],
-      ['Taxa de engajamento', F.pct(d.engajamento), a.engajamento, d.engajamento, 'pp', true, F.pct],
+      ['Páginas por visita', d.sessoes ? nf1.format(d.views / d.sessoes) : '—', a.sessoes ? a.views / a.sessoes : null, d.sessoes ? d.views / d.sessoes : null, 'rel', true, function (v) { return v == null ? '—' : nf1.format(v); }],
       ['Contatos por dia', F.dia(f.depois.contato / dd.d), f.antes.contato / dd.a, f.depois.contato / dd.d, 'rel', true, F.dia],
     ];
     itens.forEach(function (it) {
@@ -407,8 +416,8 @@ details.all summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--in
     });
     var sub = el('div', 'sub');
     [['Visitas/dia', F.dia(porDia(d, 'sessoes', dd.d)), delta(porDia(a, 'sessoes', dd.a), porDia(d, 'sessoes', dd.d), 'rel', true)],
-      ['Páginas por visita', d.sessoes ? nf1.format(d.views / d.sessoes) : '—', delta(a.sessoes ? a.views / a.sessoes : null, d.sessoes ? d.views / d.sessoes : null, 'rel', true)],
-      ['Saíram sem interagir', F.pct(d.rejeicao), delta(a.rejeicao, d.rejeicao, 'pp', false)],
+      ['Rolaram até o fim', F.pct0(rolagem('depois')), delta(rolagem('antes'), rolagem('depois'), 'pp', true)],
+      ['Usaram a busca', f.depois.visitantes ? F.pct0(f.depois.listagem / f.depois.visitantes) : '—', delta(f.antes.visitantes ? f.antes.listagem / f.antes.visitantes : null, f.depois.visitantes ? f.depois.listagem / f.depois.visitantes : null, 'pp', true)],
       ['Visitantes novos', d.usuarios ? F.pct0(d.novos / d.usuarios) : '—', null],
       ['Chegaram a um imóvel', f.depois.visitantes ? F.pct0(f.depois.imovel / f.depois.visitantes) : '—', delta(f.antes.visitantes ? f.antes.imovel / f.antes.visitantes : null, f.depois.visitantes ? f.depois.imovel / f.depois.visitantes : null, 'pp', true)],
     ].forEach(function (x) { var sp = el('span'); sp.append(document.createTextNode(x[0] + ' '), el('b', '', x[1])); if (x[2]) { sp.append(document.createTextNode(' ')); sp.append(x[2]); } sub.append(sp); });
@@ -425,6 +434,12 @@ details.all summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--in
     faltando.forEach(function (e) { add('ruim', '“' + (EVENTOS[e.nome] || e.nome) + '” parou de ser registrado', 'Antes eram ' + F.dia(e.antes.total / dd.a) + ' por dia; depois de ' + F.data(S.data.periodo.corte) + ', zero. Pode ser um botão ou formulário que mudou no novo layout e deixou de ser medido. Vale conferir no Tag Manager (evento: ' + e.nome + ').', 100); });
     var whA = contatosWhats('antes'), whD = contatosWhats('depois');
     if (!whA && !whD) add('aviso', 'Os cliques no WhatsApp não aparecem no Analytics', 'Nenhum clique em link de WhatsApp foi registrado nos dois períodos. Sem essa medição não dá para saber quantos contatos o site gera; dá para resolver criando um evento no Tag Manager.', 90);
+    var ks = (S.data.eventos || []).filter(function (e) { return e.depois && e.depois.key > 0; }).sort(function (p, q) { return q.depois.key - p.depois.key; });
+    if (d.views && d.key >= d.views * 0.5) add('aviso', 'Conversões do Analytics estão infladas', 'O evento “' + (ks[0] ? ks[0].nome : 'page_view') + '” está marcado como conversão, então quase toda visita conta como conversão e a taxa de engajamento aparece perto de 100%. Por isso este painel usa tempo, páginas por visita e rolagem, e conta contato pelos cliques e leads reais. Vale desmarcar esse evento como conversão no Analytics.', 95);
+    var someLinks = {}; (S.data.links || []).forEach(function (l) { var k = WHATS.test(l.dominio) ? null : /google\.com\/maps/.test(l.url) ? 'Google Maps (endereços das lojas)' : dominioBase(l.dominio); if (!k) return; someLinks[k] = someLinks[k] || { a: 0, d: 0 }; someLinks[k].a += l.antes ? l.antes.total : 0; someLinks[k].d += l.depois ? l.depois.total : 0; });
+    Object.keys(someLinks).filter(function (k) { return someLinks[k].a >= 5 && !someLinks[k].d; }).forEach(function (k) { add('aviso', 'Ninguém mais clicou em “' + k + '”', 'Antes foram ' + someLinks[k].a + ' cliques nesse link; no novo layout, nenhum. Confira se o link ainda existe ou ficou menos visível.', 75); });
+    var ra0 = rolagem('antes'), rd0 = rolagem('depois');
+    if (ra0 != null && rd0 != null && Math.abs(rd0 - ra0) >= 0.02) add(rd0 > ra0 ? 'bom' : 'ruim', (rd0 > ra0 ? 'Mais' : 'Menos') + ' gente rolando a página até o fim', 'Foi de ' + F.pct0(ra0) + ' para ' + F.pct0(rd0) + ' das páginas vistas. ' + (rd0 < ra0 ? 'Pode ser página mais longa ou conteúdo que não prende até o final.' : ''), 70 + Math.abs(rd0 - ra0) * 300);
     var novos = (S.data.eventos || []).filter(function (e) { return (!e.antes || e.antes.total === 0) && e.depois && e.depois.total >= dd.d * 2; });
     if (novos.length) add('aviso', 'Eventos novos depois da troca', novos.map(function (e) { return EVENTOS[e.nome] || e.nome; }).join(', ') + ' começaram a aparecer só no novo layout. Os números dessas ações não têm comparação com o período anterior.', 40);
     // grandes números
@@ -432,8 +447,6 @@ details.all summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--in
     if (rv != null && Math.abs(rv) >= 0.08) add(rv > 0 ? 'bom' : 'ruim', 'Visitantes por dia ' + (rv > 0 ? 'subiram ' : 'caíram ') + nf0.format(Math.abs(rv * 100)) + '%', 'Esse número depende mais dos anúncios e da época do que do layout. Compare com a origem do tráfego antes de concluir.', 20);
     var rt = rel(a.duracao, d.duracao);
     if (rt != null && Math.abs(rt) >= 0.05) add(rt > 0 ? 'bom' : 'ruim', 'Tempo médio por visita ' + (rt > 0 ? 'aumentou ' : 'diminuiu ') + nf0.format(Math.abs(rt * 100)) + '%', 'De ' + F.tempo(a.duracao) + ' para ' + F.tempo(d.duracao) + '. ' + (rt > 0 ? 'As pessoas estão passando mais tempo no site.' : 'As pessoas estão saindo mais rápido.'), 60 + Math.abs(rt) * 100);
-    var re = d.rejeicao != null && a.rejeicao != null ? d.rejeicao - a.rejeicao : null;
-    if (re != null && Math.abs(re) >= 0.02) add(re < 0 ? 'bom' : 'ruim', (re < 0 ? 'Menos' : 'Mais') + ' gente saindo sem interagir', 'Passou de ' + F.pct(a.rejeicao) + ' para ' + F.pct(d.rejeicao) + ' das visitas.', 60 + Math.abs(re) * 300);
     var ci = f.antes.visitantes ? f.antes.imovel / f.antes.visitantes : null, cd = f.depois.visitantes ? f.depois.imovel / f.depois.visitantes : null;
     if (ci != null && cd != null && Math.abs(cd - ci) >= 0.02) add(cd > ci ? 'bom' : 'ruim', (cd > ci ? 'Mais' : 'Menos') + ' visitantes chegando a um imóvel', F.pct0(cd) + ' dos visitantes abriram a página de algum imóvel (antes: ' + F.pct0(ci) + ').', 70 + Math.abs(cd - ci) * 300);
     var ka = f.antes.imovel ? f.antes.contato / f.antes.imovel : null, kd = f.depois.imovel ? f.depois.contato / f.depois.imovel : null;
@@ -441,16 +454,13 @@ details.all summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--in
     if (ra != null && rd != null && ra > 0 && Math.abs(rel(ra, rd)) >= 0.08) add(rd > ra ? 'bom' : 'ruim', 'Taxa de contato ' + (rd > ra ? 'subiu' : 'caiu') + ': ' + nf1.format(rd * 100) + '% dos visitantes', 'Antes eram ' + nf1.format(ra * 100) + '%. É o número que mais mostra se o novo layout ajuda a gerar contato.', 85);
     // dispositivo
     (S.data.dispositivos || []).filter(function (x) { return x.antes && x.depois && x.nome !== 'tablet'; }).forEach(function (x) {
-      var dx = x.depois.engajamento - x.antes.engajamento;
-      if (Math.abs(dx) >= 0.04) add(dx > 0 ? 'bom' : 'ruim', 'No ' + (DISP[x.nome] || x.nome).toLowerCase() + ', engajamento ' + (dx > 0 ? 'melhorou' : 'piorou') + ' ' + nf1.format(Math.abs(dx * 100)) + ' p.p.', 'Foi de ' + F.pct(x.antes.engajamento) + ' para ' + F.pct(x.depois.engajamento) + '.' + (x.nome === 'mobile' ? ' A maior parte do público entra pelo celular.' : ''), 50 + Math.abs(dx) * 300);
+      var dx = rel(x.antes.duracao, x.depois.duracao);
+      if (dx != null && Math.abs(dx) >= 0.08) add(dx > 0 ? 'bom' : 'ruim', 'No ' + (DISP[x.nome] || x.nome).toLowerCase() + ', tempo por visita ' + (dx > 0 ? 'subiu ' : 'caiu ') + nf0.format(Math.abs(dx * 100)) + '%', 'Foi de ' + F.tempo(x.antes.duracao) + ' para ' + F.tempo(x.depois.duracao) + '.' + (x.nome === 'mobile' ? ' A maior parte do público entra pelo celular.' : ''), 50 + Math.abs(dx) * 100);
     });
     // página com pior saída
-    var piores = (S.data.entradas || []).filter(function (x) { return x.antes && x.depois && x.depois.sessoes >= dd.d * 5 && x.antes.sessoes >= dd.a * 5; })
-      .map(function (x) { return { x: x, d: x.depois.rejeicao - x.antes.rejeicao }; }).sort(function (p, q) { return q.d - p.d; });
-    if (piores[0] && piores[0].d >= 0.05) add('ruim', 'Mais gente desistindo logo em “' + nomePagina(piores[0].x.caminho) + '”', 'Quem entra por essa página e sai sem interagir passou de ' + F.pct0(piores[0].x.antes.rejeicao) + ' para ' + F.pct0(piores[0].x.depois.rejeicao) + '.', 65);
-    var melhores = piores.slice().reverse();
-    if (melhores[0] && melhores[0].d <= -0.05) add('bom', '“' + nomePagina(melhores[0].x.caminho) + '” está segurando melhor quem chega', 'Saídas sem interação foram de ' + F.pct0(melhores[0].x.antes.rejeicao) + ' para ' + F.pct0(melhores[0].x.depois.rejeicao) + '.', 55);
-    if (dd.d < 7) add('aviso', 'Ainda são só ' + dd.d + (dd.d === 1 ? ' dia' : ' dias') + ' de layout novo', 'Com poucos dias os números oscilam bastante (fim de semana, campanha nova…). As conclusões ficam mais firmes a partir de 2 semanas.', 30);
+    var home = (S.data.entradas || []).filter(function (x) { return x.caminho === '/' && x.antes && x.depois; })[0];
+    if (home) { var hd = rel(home.antes.duracao, home.depois.duracao); if (hd != null && Math.abs(hd) >= 0.1) add(hd > 0 ? 'bom' : 'ruim', 'Quem entra pela página inicial ficou ' + (hd > 0 ? 'mais' : 'menos') + ' tempo', 'A visita média de quem começa pela home foi de ' + F.tempo(home.antes.duracao) + ' para ' + F.tempo(home.depois.duracao) + ', com ' + nf1.format(home.depois.pps || 0) + ' páginas por visita (antes ' + nf1.format(home.antes.pps || 0) + ').', 62); }
+    if (dd.d < 7) add('aviso', 'Ainda são só ' + dd.d + (dd.d === 1 ? ' dia' : ' dias') + ' de layout novo', 'Com poucos dias os números oscilam bastante (fim de semana, campanha nova…). As conclusões ficam mais firmes a partir de 2 semanas.', 66);
     L.sort(function (p, q) { return q.peso - p.peso; });
     if (!L.length) { box.append(el('div', 'card empty', 'Nenhuma diferença grande entre os dois períodos.')); return; }
     L.slice(0, 8).forEach(function (x) {
@@ -460,18 +470,18 @@ details.all summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--in
   }
 
   // ---------- gráfico diário ----------
-  var DMET = [['usuarios', 'Visitantes', F.int], ['sessoes', 'Visitas', F.int], ['engajamento', 'Engajamento', F.pct], ['duracao', 'Tempo médio', F.tempo]];
+  var DMET = [['usuarios', 'Visitantes', F.int], ['sessoes', 'Visitas', F.int], ['pps', 'Páginas por visita', function (v) { return v == null ? '—' : nf1.format(v); }], ['duracao', 'Tempo médio', F.tempo]];
   function diario() {
     var mc = $('#dmet'); mc.replaceChildren();
     DMET.forEach(function (m) { var b = el('button', S.dmet === m[0] ? 'on' : '', m[1]); b.type = 'button'; b.onclick = function () { S.dmet = m[0]; diario(); }; mc.append(b); });
     var met = DMET.filter(function (m) { return m[0] === S.dmet; })[0];
-    $('#dh').textContent = met[1] + (met[0] === 'usuarios' || met[0] === 'sessoes' ? ' por dia' : ' por dia');
+    $('#dh').textContent = met[1] + ' por dia';
     var box = $('#chart'); box.replaceChildren();
-    var pts = S.data.diario || []; if (!pts.length) { box.append(el('div', 'empty', 'Sem dados diários.')); return; }
+    var pts = (S.data.diario || []).map(function (p) { p.pps = p.sessoes ? (p.views || 0) / p.sessoes : 0; return p; }); if (!pts.length) { box.append(el('div', 'empty', 'Sem dados diários.')); return; }
     var corte = S.data.periodo.corte, W = Math.max(320, box.clientWidth - 40), H = 280, pl = 52, pr = 12, pt = 16, pb = 30;
     var vals = pts.map(function (p) { return p[met[0]]; }), bruto = Math.max.apply(null, vals) * 1.08 || 1, min = 0;
     var passoY = (function (v) { var e = Math.pow(10, Math.floor(Math.log10(v))), f = v / e; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * e; })(bruto / 4);
-    if (met[0] === 'engajamento') passoY = Math.max(0.05, Math.ceil(passoY * 20) / 20);
+    if (met[0] === 'pps') passoY = Math.max(0.5, Math.ceil(passoY * 2) / 2);
     if (met[0] === 'duracao') passoY = Math.max(30, Math.ceil(passoY / 30) * 30);
     var max = Math.ceil(bruto / passoY) * passoY;
     var x = function (i) { return pl + (pts.length === 1 ? (W - pl - pr) / 2 : i * (W - pl - pr) / (pts.length - 1)); };
@@ -520,7 +530,7 @@ details.all summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--in
   function jornada() {
     var box = $('#fun'); box.replaceChildren();
     var f = S.data.funil, a = f.antes, d = f.depois;
-    var passos = [['visitantes', 'Entraram no site'], ['listagem', 'Viram uma busca ou lista de imóveis'], ['imovel', 'Abriram a página de um imóvel'], ['contato', 'Chamaram no WhatsApp ou enviaram formulário']];
+    var passos = [['visitantes', 'Entraram no site'], ['imovel', 'Abriram a página de um imóvel'], ['contato', 'Chamaram no WhatsApp, ligaram ou pediram contato']];
     var perdas = passos.map(function (p, i) { if (!i) return null; var prev = passos[i - 1][0]; return { a: a[prev] ? 1 - a[p[0]] / a[prev] : null, d: d[prev] ? 1 - d[p[0]] / d[prev] : null }; });
     var pior = -1, pv = 0.01; perdas.forEach(function (x, i) { if (x && x.d != null && x.a != null && x.d - x.a > pv) { pv = x.d - x.a; pior = i; } });
     passos.forEach(function (p, i) {
@@ -600,16 +610,16 @@ details.all summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--in
 
   // ---------- entradas ----------
   function entradas() {
-    var dd = D(), L = (S.data.entradas || []).filter(function (x) { return x.depois && x.depois.sessoes >= Math.max(2, dd.d); })
+    var dd = D(), L = (S.data.entradas || []).filter(function (x) { return x.depois && x.caminho !== '(not set)' && x.depois.sessoes >= Math.max(2, dd.d); })
       .sort(function (p, q) { return q.depois.sessoes - p.depois.sessoes; });
     var tab = $('#tent'); tab.replaceChildren();
-    var th = el('thead'), hr = el('tr'); ['Página de entrada', 'Entradas por dia', 'Saíram sem interagir', 'Tempo médio da visita', 'Viraram contato'].forEach(function (h) { hr.append(el('th', '', h)); }); th.append(hr); tab.append(th);
+    var th = el('thead'), hr = el('tr'); ['Página de entrada', 'Entradas por dia', 'Páginas por visita', 'Tempo médio da visita', 'Viraram contato'].forEach(function (h) { hr.append(el('th', '', h)); }); th.append(hr); tab.append(th);
     var tbd = el('tbody');
     L.slice(0, S.limE).forEach(function (x) {
       var a = x.antes, d = x.depois, tr = el('tr'), c0 = el('td'), pg = el('div', 'pg'), lk = el('a', '', x.caminho);
       lk.href = (S.data.site || '') + x.caminho; lk.target = '_blank'; lk.rel = 'noopener';
       pg.append(el('b', '', nomePagina(x.caminho)), lk); c0.append(pg); tr.append(c0);
-      tr.append(cel(d.sessoes / dd.d, a ? a.sessoes / dd.a : null, F.dia, 'rel', true), cel(d.rejeicao, a ? a.rejeicao : null, F.pct0, 'pp', false), cel(d.duracao, a ? a.duracao : null, F.tempo, 'rel', true),
+      tr.append(cel(d.sessoes / dd.d, a ? a.sessoes / dd.a : null, F.dia, 'rel', true), cel(d.pps, a ? a.pps : null, function (v) { return v == null ? '—' : nf1.format(v); }, 'rel', true), cel(d.duracao, a ? a.duracao : null, F.tempo, 'rel', true),
         cel(d.sessoes ? d.contatos / d.sessoes : null, a && a.sessoes ? a.contatos / a.sessoes : null, F.pct, 'pp', true));
       tbd.append(tr);
     });
@@ -626,18 +636,22 @@ details.all summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--in
     var cards = [];
     // WhatsApp por número
     var grupos = {}; (S.data.links || []).forEach(function (l) {
-      if (!WHATS.test(l.dominio + ' ' + l.url)) return; var num = (l.url.match(/(\d{12,13})/) || [])[1], nome = NUMEROS[num] || 'WhatsApp' + (num ? ' (' + num.slice(-8, -4) + '-' + num.slice(-4) + ')' : '');
+      if (!WHATS.test(l.dominio + ' ' + l.url) || COMPART(l)) return; var num = (l.url.match(/(\d{12,13})/) || [])[1], nome = NUMEROS[num] || 'WhatsApp' + (num ? ' (' + num.slice(-8, -4) + '-' + num.slice(-4) + ')' : '');
       grupos[nome] = grupos[nome] || { a: 0, d: 0 }; grupos[nome].a += l.antes ? l.antes.total : 0; grupos[nome].d += l.depois ? l.depois.total : 0;
     });
     var wa = contatosWhats('antes'), wd = contatosWhats('depois');
     cards.push({ nome: 'Cliques no WhatsApp', a: wa, d: wd, desc: Object.keys(grupos).sort(function (p, q) { return grupos[q].d - grupos[p].d; }).map(function (k) { return k + ': ' + F.dia(grupos[k].d / dd.d) + '/dia'; }).join(' · ') || 'Nenhum clique em link de WhatsApp medido.', peso: 100 });
-    [['form_submit', 90], ['generate_lead', 88], ['form_start', 70], ['view_search_results', 80], ['scroll', 60], ['file_download', 30], ['video_start', 20]].forEach(function (k) {
-      var e = ev[k[0]]; if (!e) return; cards.push({ nome: EVENTOS[k[0]], a: e.antes ? e.antes.total : 0, d: e.depois ? e.depois.total : 0, desc: 'Evento: ' + k[0], peso: k[1] });
+    var AUTO = /^(page_view|user_engagement|session_start|first_visit|click|scroll)$/;
+    (S.data.eventos || []).filter(function (e) { return !AUTO.test(e.nome); }).sort(function (p, q) { return (((q.depois && q.depois.total) || 0) + ((q.antes && q.antes.total) || 0)) - (((p.depois && p.depois.total) || 0) + ((p.antes && p.antes.total) || 0)); }).forEach(function (e) {
+      cards.push({ nome: EVENTOS[e.nome] || cap(deslug(e.nome)), a: e.antes ? e.antes.total : 0, d: e.depois ? e.depois.total : 0, desc: 'Evento: ' + e.nome, peso: 50 });
     });
+    if (ev.scroll) cards.push({ nome: EVENTOS.scroll, a: ev.scroll.antes ? ev.scroll.antes.total : 0, d: ev.scroll.depois ? ev.scroll.depois.total : 0, desc: 'Páginas lidas até 90% · evento: scroll', peso: 40 });
+    var comp = (S.data.links || []).filter(COMPART);
+    if (comp.length) cards.push({ nome: 'Compartilharam um imóvel no WhatsApp', a: comp.reduce(function (s, l) { return s + (l.antes ? l.antes.total : 0); }, 0), d: comp.reduce(function (s, l) { return s + (l.depois ? l.depois.total : 0); }, 0), desc: 'Botão de compartilhar o anúncio', peso: 45 });
     var outros = (S.data.links || []).filter(function (l) { return !WHATS.test(l.dominio + ' ' + l.url); });
     if (outros.length) {
       var oa = outros.reduce(function (s, l) { return s + (l.antes ? l.antes.total : 0); }, 0), od = outros.reduce(function (s, l) { return s + (l.depois ? l.depois.total : 0); }, 0);
-      var top = {}; outros.forEach(function (l) { top[l.dominio] = (top[l.dominio] || 0) + (l.depois ? l.depois.total : 0); });
+      var top = {}; outros.forEach(function (l) { var k = /google\.com\/maps/.test(l.url) ? 'Google Maps' : dominioBase(l.dominio); top[k] = (top[k] || 0) + (l.depois ? l.depois.total : 0); });
       cards.push({ nome: 'Cliques em outros sites', a: oa, d: od, desc: Object.keys(top).sort(function (p, q) { return top[q] - top[p]; }).slice(0, 3).join(', '), peso: 40 });
     }
     cards.forEach(function (c) {
@@ -661,14 +675,13 @@ details.all summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--in
   // ---------- dispositivos ----------
   function dispositivos() {
     var dd = D(), box = $('#devs'); box.replaceChildren();
-    var L = (S.data.dispositivos || []).filter(function (x) { return x.depois; }).sort(function (p, q) { return q.depois.sessoes - p.depois.sessoes; });
+    var L = (S.data.dispositivos || []).filter(function (x) { return x.depois && x.depois.sessoes >= 5; }).sort(function (p, q) { return q.depois.sessoes - p.depois.sessoes; });
     var tot = L.reduce(function (s, x) { return s + x.depois.sessoes; }, 0);
     L.forEach(function (x) {
       var a = x.antes || {}, d = x.depois, c = el('div', 'card dv'), h = el('h3', '', DISP[x.nome] || x.nome); h.append(el('small', '', F.pct0(d.sessoes / (tot || 1)) + ' das visitas')); c.append(h);
       var rows = el('div', 'rows');
       [['Visitas por dia', F.dia(d.sessoes / dd.d), delta(a.sessoes / dd.a, d.sessoes / dd.d, 'rel', true)],
-        ['Engajamento', F.pct(d.engajamento), delta(a.engajamento, d.engajamento, 'pp', true)],
-        ['Saíram sem interagir', F.pct(d.rejeicao), delta(a.rejeicao, d.rejeicao, 'pp', false)],
+        ['Páginas por visita', d.sessoes ? nf1.format(d.views / d.sessoes) : '—', delta(a.sessoes ? a.views / a.sessoes : null, d.sessoes ? d.views / d.sessoes : null, 'rel', true)],
         ['Tempo médio', F.tempo(d.duracao), delta(a.duracao, d.duracao, 'rel', true)],
         ['Visitantes que entraram em contato', F.pct(d.usuarios ? d.contatos / d.usuarios : null), delta(a.usuarios ? a.contatos / a.usuarios : null, d.usuarios ? d.contatos / d.usuarios : null, 'pp', true)],
       ].forEach(function (r) { var row = el('div', 'row'); row.append(el('span', '', r[0]), el('b', '', r[1]), r[2]); rows.append(row); });
@@ -679,12 +692,12 @@ details.all summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--in
   // ---------- canais ----------
   function canais() {
     var dd = D(), tab = $('#tcan'); tab.replaceChildren();
-    var th = el('thead'), hr = el('tr'); ['Origem', 'Visitas por dia', 'Engajamento', 'Saíram sem interagir', 'Participação'].forEach(function (h) { hr.append(el('th', '', h)); }); th.append(hr); tab.append(th);
-    var L = (S.data.canais || []).filter(function (x) { return x.depois; }).sort(function (p, q) { return q.depois.sessoes - p.depois.sessoes; });
+    var th = el('thead'), hr = el('tr'); ['Origem', 'Visitas por dia', 'Páginas por visita', 'Tempo médio', 'Participação'].forEach(function (h) { hr.append(el('th', '', h)); }); th.append(hr); tab.append(th);
+    var L = (S.data.canais || []).filter(function (x) { return x.depois && x.depois.sessoes > 0; }).sort(function (p, q) { return q.depois.sessoes - p.depois.sessoes; });
     var tot = L.reduce(function (s, x) { return s + x.depois.sessoes; }, 0), tbd = el('tbody');
     L.forEach(function (x) {
       var a = x.antes, d = x.depois, tr = el('tr'), c0 = el('td'), pg = el('div', 'pg'); pg.append(el('b', '', CANAIS[x.nome] || x.nome)); c0.append(pg); tr.append(c0);
-      tr.append(cel(d.sessoes / dd.d, a ? a.sessoes / dd.a : null, F.dia, 'rel', true), cel(d.engajamento, a ? a.engajamento : null, F.pct, 'pp', true), cel(d.rejeicao, a ? a.rejeicao : null, F.pct, 'pp', false), el('td', '', F.pct0(d.sessoes / (tot || 1))));
+      tr.append(cel(d.sessoes / dd.d, a ? a.sessoes / dd.a : null, F.dia, 'rel', true), cel(d.sessoes ? d.views / d.sessoes : null, a && a.sessoes ? a.views / a.sessoes : null, function (v) { return v == null ? '—' : nf1.format(v); }, 'rel', true), cel(d.duracao, a ? a.duracao : null, F.tempo, 'rel', true), el('td', '', F.pct0(d.sessoes / (tot || 1))));
       tbd.append(tr);
     });
     tab.append(tbd);

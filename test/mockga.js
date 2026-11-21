@@ -59,6 +59,7 @@ function linhasPara(req, corte) {
           case 'averageSessionDuration': v = (95 + rnd(hash(k)) * 120) * (isDepois ? 1.1 : 1); break;
           case 'userEngagementDuration': v = base * 0.78 * w * ruido * (35 + rnd(hash(k)) * 60) * (isDepois ? 1.12 : 1); break;
           case 'engagedSessions': v = base * 0.6 * w * ruido; break;
+          case 'screenPageViewsPerSession': v = 2 + rnd(hash(k)) * 2 * (isDepois ? 1.05 : 1); break;
           case 'keyEvents': v = base * 0.012 * w * ruido * (isDepois ? 0.9 : 1); break;
           case 'eventCount':
             if (/scroll/.test(filtro)) v = base * 2.9 * w * ruido * (vals[0] && vals[0].startsWith('/imovel') ? 0.42 : 0.28) * (isDepois ? 1.15 : 1);
@@ -67,7 +68,7 @@ function linhasPara(req, corte) {
             break;
           default: v = 0;
         }
-        return { value: /Rate|Duration$/.test(m) && !/userEngagement/.test(m) ? String(v) : String(Math.round(v)) };
+        return { value: /Rate|Duration$|PerSession/.test(m) && !/userEngagement/.test(m) ? String(v) : String(Math.round(v)) };
       });
       const dv = vals.map((value) => ({ value }));
       if (ranges.length > 1) dv.push({ value: r.name || 'date_range_' + ri });
